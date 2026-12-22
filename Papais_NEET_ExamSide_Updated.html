@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papai's NEET | Study Command Centre</title>
+  <style>
+  :root {
+    color-scheme: dark;
+    --bg: #070611;
+    --bg2: #0d0a1b;
+    --surface: rgba(20, 17, 39, .74);
+    --surface-strong: rgba(25, 21, 48, .94);
+    --line: rgba(174, 154, 255, .17);
+    --ink: #f4f0ff;
+    --muted: #a39bbd;
+    --purple: #9b5cff;
+    --cyan: #42e8ff;
+    --pink: #ff54cb;
+    --lime: #b5ff67;
+    --gold: #ffd66b;
+    --rose: #ff648a;
+    --shadow: 0 24px 80px rgba(0,0,0,.48);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background:
+      radial-gradient(ellipse at 15% 5%, rgba(122, 61, 255, .18), transparent 35rem),
+      radial-gradient(ellipse at 85% 18%, rgba(30, 222, 255, .11), transparent 32rem),
+      radial-gradient(ellipse at 72% 95%, rgba(255, 56, 198, .09), transparent 34rem),
+      linear-gradient(135deg, #070611, #0b0917 52%, #080612);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: .01em; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background-image: linear-gradient(rgba(171,149,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(171,149,255,.035) 1px, transparent 1px);
+    background-size: 42px 42px; mask-image: linear-gradient(to bottom, black, transparent 92%);
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: rgba(155,92,255,.4); color: white; }
+  .hidden { display: none !important; }
+  .glass, .auth-card, .panel, .unit, .friend-card, .reminder-card, .subject-card, .settings, .chat-panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+  }
+  .auth-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(0,1fr) minmax(320px,460px); gap: 48px; align-items: center; padding: clamp(24px,5vw,76px); max-width: 1500px; margin: auto; }
+  .auth-hero { position: relative; }
+  .eyebrow { color: var(--cyan); font-size: .75rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+  .auth-hero h1 { margin: 14px 0 18px; max-width: 760px; font-size: clamp(3rem,7vw,6.4rem); line-height: .98; letter-spacing: -.055em; }
+  .gradient-text { background: linear-gradient(100deg,var(--cyan),#b67cff 45%,var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(155,92,255,.18)); }
+  .auth-hero p { margin: 0; max-width: 620px; color: var(--muted); font-size: 1.04rem; line-height: 1.7; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+  .hero-chip, .tag { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; color: #d9d1f5; background: rgba(255,255,255,.035); font-size: .75rem; }
+  .hero-chip:nth-child(1) { border-color: rgba(66,232,255,.3); color: var(--cyan); }
+  .hero-chip:nth-child(2) { border-color: rgba(255,84,203,.3); color: var(--pink); }
+  .hero-chip:nth-child(3) { border-color: rgba(181,255,103,.3); color: var(--lime); }
+  .auth-card { padding: 26px; position: relative; overflow: hidden; }
+  .auth-card::before { content:""; position:absolute; width:220px; height:220px; border-radius:50%; right:-110px; top:-120px; background:rgba(155,92,255,.2); filter:blur(24px); pointer-events:none; }
+  .auth-card h2, .panel h2 { margin: 0 0 15px; font-size: 1.1rem; }
+  .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0; }
+  .auth-mode { border:1px solid var(--line); background:rgba(255,255,255,.035); color:var(--muted); border-radius:13px; min-height:43px; transition:.2s; }
+  .auth-mode.active { color:white; border-color:rgba(155,92,255,.7); background:linear-gradient(120deg,rgba(155,92,255,.32),rgba(66,232,255,.1)); box-shadow:0 0 22px rgba(155,92,255,.14); }
+  .app { min-height:100vh; display:grid; grid-template-columns:260px minmax(0,1fr); max-width:1920px; margin:auto; }
+  .sidebar { min-height:100vh; height:100vh; position:sticky; top:0; padding:24px 18px; display:flex; flex-direction:column; gap:20px; background:rgba(10,8,23,.74); border-right:1px solid var(--line); backdrop-filter:blur(26px); z-index:4; }
+  .brand { display:flex; gap:12px; align-items:center; }
+  .mark { width:46px; height:46px; border-radius:15px; display:grid; place-items:center; flex:0 0 auto; color:#fff; font-size:1.3rem; font-weight:900; background:linear-gradient(135deg,var(--purple),#3dcbff); box-shadow:0 0 30px rgba(155,92,255,.35); border:1px solid rgba(255,255,255,.25); }
+  .brand h1 { margin:0; font-size:1.05rem; line-height:1.1; letter-spacing:-.02em; }
+  .brand p, .user-box small { margin:5px 0 0; color:var(--muted); display:block; font-size:.75rem; }
+  .user-box { padding:13px; border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:16px; }
+  .user-box strong { display:block; overflow-wrap:anywhere; }
+  .ring-wrap { display:grid; place-items:center; padding:9px 0 2px; }
+  .ring { width:154px; height:154px; border-radius:50%; background:conic-gradient(var(--cyan) 0deg,rgba(255,255,255,.08) 0deg); display:grid; place-items:center; box-shadow:0 0 34px rgba(66,232,255,.12); position:relative; }
+  .ring::after { content:""; position:absolute; inset:8px; border-radius:50%; border:1px solid rgba(255,255,255,.08); }
+  .ring-inner { width:118px; height:118px; border-radius:50%; display:grid; place-items:center; text-align:center; background:#0b0918; border:1px solid rgba(255,255,255,.08); }
+  .ring strong { font-size:2rem; letter-spacing:-.06em; }
+  .ring span { display:block; color:var(--muted); font-size:.72rem; margin-top:3px; }
+  .side-stats { display:grid; gap:8px; }
+  .stat-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px; border-radius:13px; background:rgba(255,255,255,.035); border:1px solid rgba(174,154,255,.1); color:var(--muted); font-size:.82rem; }
+  .stat-row strong { color:var(--cyan); font-variant-numeric:tabular-nums; }
+  .sidebar-spacer { flex:1; }
+  .content { min-width:0; padding:clamp(18px,2.8vw,38px); }
+  .topbar { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:22px; }
+  .topbar h2 { margin:5px 0 7px; font-size:clamp(1.6rem,3vw,2.7rem); line-height:1.05; letter-spacing:-.045em; }
+  .topbar p { max-width:720px; margin:0; color:var(--muted); line-height:1.5; font-size:.9rem; }
+  .actions, .row-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .btn { min-height:40px; padding:9px 13px; display:inline-flex; align-items:center; justify-content:center; gap:8px; color:var(--ink); background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:13px; transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+  .btn:hover { transform:translateY(-2px); border-color:rgba(66,232,255,.55); box-shadow:0 0 24px rgba(66,232,255,.1); background:rgba(66,232,255,.07); }
+  .btn.primary { color:#10091d; font-weight:800; border-color:transparent; background:linear-gradient(110deg,var(--cyan),#9b8aff 58%,var(--pink)); box-shadow:0 7px 24px rgba(117,103,255,.2); }
+  .btn.dark { color:#f7f2ff; background:linear-gradient(120deg,rgba(155,92,255,.28),rgba(255,84,203,.1)); border-color:rgba(155,92,255,.4); }
+  .btn.danger { color:#ff91aa; border-color:rgba(255,100,138,.3); background:rgba(255,100,138,.07); }
+  .btn.icon { width:40px; padding:0; }
+  .subject-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+  .subject-card { min-width:0; padding:15px 16px; text-align:left; cursor:pointer; transition:transform .2s,border-color .2s,box-shadow .2s; position:relative; overflow:hidden; }
+  .subject-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.35); }
+  .subject-card.active { border-color:rgba(66,232,255,.55); box-shadow:0 0 26px rgba(66,232,255,.1),var(--shadow); }
+  .subject-card::after { content:""; position:absolute; width:130px; height:130px; border-radius:50%; right:-65px; top:-75px; filter:blur(22px); opacity:.28; pointer-events:none; }
+  .subject-card[data-subject="Biology"]::after { background:var(--lime); }
+  .subject-card[data-subject="Physics"]::after { background:var(--cyan); }
+  .subject-card[data-subject="Chemistry"]::after { background:var(--pink); }
+  .subject-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .subject-name { font-weight:800; font-size:.94rem; }
+  .subject-icon { font-size:1.3rem; }
+  .subject-meta { color:var(--muted); font-size:.75rem; margin-top:6px; }
+  .subject-percent { font-size:1.35rem; font-weight:900; margin-top:10px; letter-spacing:-.04em; }
+  .subject-card[data-subject="Biology"] .subject-percent { color:var(--lime); }
+  .subject-card[data-subject="Physics"] .subject-percent { color:var(--cyan); }
+  .subject-card[data-subject="Chemistry"] .subject-percent { color:var(--pink); }
+  .bar { height:6px; margin-top:9px; background:rgba(255,255,255,.08); border-radius:20px; overflow:hidden; }
+  .bar span { display:block; height:100%; width:0; border-radius:20px; background:linear-gradient(90deg,var(--purple),var(--cyan)); box-shadow:0 0 12px rgba(66,232,255,.3); }
+  .subject-card[data-subject="Biology"] .bar span { background:linear-gradient(90deg,#65d787,var(--lime)); }
+  .subject-card[data-subject="Physics"] .bar span { background:linear-gradient(90deg,#6978ff,var(--cyan)); }
+  .subject-card[data-subject="Chemistry"] .bar span { background:linear-gradient(90deg,#bd62ff,var(--pink)); }
+  .toolbar { display:grid; grid-template-columns:minmax(180px,1fr) 135px 135px 175px; gap:9px; margin-bottom:12px; }
+  .field { display:grid; gap:6px; min-width:0; }
+  .field > span { color:#c9c0e5; font-size:.76rem; font-weight:700; letter-spacing:.03em; }
+  input, select, textarea { width:100%; min-height:41px; padding:10px 12px; border:1px solid rgba(174,154,255,.19); border-radius:12px; background:rgba(9,7,22,.76); color:var(--ink); outline:none; }
+  input::placeholder, textarea::placeholder { color:#766d91; }
+  select option { background:#16112a; color:#f4f0ff; }
+  textarea { min-height:78px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { border-color:rgba(66,232,255,.65); box-shadow:0 0 0 3px rgba(66,232,255,.09),0 0 20px rgba(66,232,255,.08); }
+  .field.search { position:relative; }
+  .field.search svg { position:absolute; width:17px; height:17px; left:12px; bottom:12px; color:var(--cyan); pointer-events:none; }
+  .field.search input { padding-left:38px; }
+  .subject-tabs, .tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 12px; }
+  .tab { min-height:35px; padding:7px 12px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:999px; color:var(--muted); font-size:.78rem; transition:.2s; }
+  .tab:hover { border-color:rgba(155,92,255,.5); color:white; }
+  .tab.active { color:white; border-color:rgba(155,92,255,.65); background:rgba(155,92,255,.2); box-shadow:0 0 20px rgba(155,92,255,.1); }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 295px; gap:14px; align-items:start; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:13px; align-items:start; }
+  .unit { min-width:0; overflow:visible; transition:border-color .2s,transform .2s; }
+  .unit:hover { border-color:rgba(155,92,255,.35); }
+  .unit-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; padding:14px 15px; border-radius:20px 20px 0 0; border-bottom:1px solid rgba(174,154,255,.12); background:linear-gradient(110deg,rgba(155,92,255,.13),rgba(66,232,255,.045)); }
+  .unit-head h3 { margin:0; font-size:.95rem; }
+  .unit-head p { margin:5px 0 0; color:var(--muted); font-size:.72rem; }
+  .mini-progress { color:var(--cyan); font-weight:900; font-size:.83rem; }
+  .task-list { display:grid; }
+  .task { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center; min-height:55px; padding:10px 12px; border-bottom:1px solid rgba(174,154,255,.09); background:rgba(9,7,22,.18); cursor:pointer; transition:background .18s; }
+  .task:last-child { border-bottom:0; }
+  .task:hover { background:rgba(155,92,255,.07); }
+  .task.done { background:rgba(181,255,103,.055); }
+  .task input { position:absolute; opacity:0; width:1px; height:1px; }
+  .check { width:22px; height:22px; flex:0 0 auto; display:grid; place-items:center; border-radius:7px; border:1px solid rgba(174,154,255,.35); background:rgba(255,255,255,.025); color:#10101a; transition:.18s; }
+  .task.done .check { background:var(--lime); border-color:var(--lime); box-shadow:0 0 14px rgba(181,255,103,.22); }
+  .check svg { width:15px; height:15px; opacity:0; }
+  .task.done .check svg { opacity:1; }
+  .task-title { display:grid; gap:3px; min-width:0; }
+  .task-title strong { font-size:.79rem; line-height:1.35; overflow-wrap:anywhere; }
+  .task.done .task-title strong { color:#9d9ab0; text-decoration:line-through; }
+  .task-title small { color:#827a9d; font-size:.67rem; line-height:1.35; }
+  .tag { font-size:.65rem; padding:5px 8px; color:#c6b9ed; white-space:nowrap; }
+  .panel { padding:15px; margin-bottom:12px; min-width:0; }
+  .panel h2 { font-size:.96rem; }
+  .panel p { color:var(--muted); margin:0 0 12px; line-height:1.45; font-size:.77rem; }
+  .friend-list, .reminder-list, .custom-list { display:grid; gap:8px; max-height:270px; overflow:auto; padding-right:3px; }
+  .friend-card, .reminder-card { display:block; width:100%; padding:10px 11px; box-shadow:none; text-align:left; border-radius:14px; }
+  .friend-card strong, .reminder-card strong { display:block; overflow-wrap:anywhere; font-size:.8rem; }
+  .friend-card small, .reminder-card small { display:block; color:var(--muted); margin-top:4px; line-height:1.35; font-size:.68rem; }
+  .friend-card.selected { border-color:rgba(66,232,255,.55); background:rgba(66,232,255,.07); }
+  .friend-card .bar { margin-top:7px; }
+  .empty { border:1px dashed rgba(174,154,255,.25); border-radius:14px; padding:18px 13px; color:var(--muted); text-align:center; background:rgba(255,255,255,.018); font-size:.77rem; line-height:1.45; }
+  .panel-actions { display:flex; gap:8px; margin-top:10px; }
+  .panel-actions .btn { width:100%; }
+  .drawer, .chat-shell { position:fixed; inset:0; display:none; z-index:30; align-items:center; justify-content:center; padding:16px; }
+  .drawer.open, .chat-shell.open { display:flex; animation:fadeIn .18s ease both; }
+  .backdrop { position:absolute; inset:0; background:rgba(3,2,12,.68); backdrop-filter:blur(13px); -webkit-backdrop-filter:blur(13px); }
+  .settings { position:relative; width:min(720px,100%); max-height:min(90vh,900px); overflow-y:auto; padding:22px; border-color:rgba(155,92,255,.3); background:rgba(16,12,32,.91); animation:popIn .22s ease both; }
+  .settings.compact-modal { width:min(440px,100%); }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+  .settings-head h2 { margin:0; font-size:1.15rem; }
+  .settings .panel { background:rgba(255,255,255,.025); box-shadow:none; }
+  .settings .panel h2 { color:#e8e0ff; }
+  .form-grid { display:grid; gap:10px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .chat-panel { position:relative; right:auto; bottom:auto; width:min(470px,100%); height:min(690px,90vh); display:grid; grid-template-rows:auto 1fr auto; overflow:hidden; border-color:rgba(66,232,255,.26); background:rgba(14,11,29,.94); animation:popIn .22s ease both; }
+  .chat-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; background:linear-gradient(100deg,rgba(155,92,255,.28),rgba(66,232,255,.09)); border-bottom:1px solid var(--line); }
+  .chat-head h2 { margin:0; font-size:.95rem; }
+  .messages { overflow-y:auto; padding:14px; display:grid; align-content:start; gap:9px; }
+  .message { border:1px solid rgba(174,154,255,.15); border-radius:14px; padding:10px 12px; background:rgba(255,255,255,.04); }
+  .message.challenge { border-color:rgba(255,214,107,.3); background:rgba(255,214,107,.06); }
+  .message strong { display:block; margin-bottom:5px; font-size:.77rem; }
+  .message p { margin:0; color:#e1dcf1; line-height:1.45; font-size:.8rem; overflow-wrap:anywhere; }
+  .message small { color:var(--muted); display:block; margin-top:6px; font-size:.65rem; }
+  .chat-form { display:grid; gap:9px; padding:12px; border-top:1px solid var(--line); background:rgba(0,0,0,.16); }
+  /* Chapter cards: hover or tap a chapter to reveal its three progress checkboxes. */
+  .chapter-grid { display:grid; gap:7px; padding:9px; }
+  .chapter-item { position:relative; z-index:1; }
+  .chapter-item:hover, .chapter-item.open { z-index:12; }
+  /* Lift the complete glass card above later grid cards; backdrop-filter creates stacking contexts. */
+  .unit { backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .unit:has(.chapter-item:hover), .unit:has(.chapter-item.open) { position:relative; z-index:90; }
+  .chapter-trigger { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border:1px solid rgba(174,154,255,.12); border-radius:12px; color:var(--ink); text-align:left; background:rgba(255,255,255,.025); transition:.18s; }
+  .chapter-trigger:hover, .chapter-item.open .chapter-trigger { border-color:rgba(66,232,255,.42); background:rgba(66,232,255,.055); box-shadow:0 0 18px rgba(66,232,255,.07); }
+  .chapter-trigger-main { display:grid; gap:3px; min-width:0; }
+  .chapter-trigger-main strong { font-size:.77rem; line-height:1.35; font-weight:750; }
+  .chapter-trigger-main small { color:var(--muted); font-size:.64rem; }
+  .chapter-trigger-side { display:flex; align-items:center; gap:8px; flex:0 0 auto; color:var(--cyan); font-size:.7rem; }
+  .chapter-popover { position:fixed; left:var(--chapter-popover-left,16px); right:auto; top:var(--chapter-popover-top,16px); width:min(340px,calc(100vw - 32px)); max-height:min(68vh,480px); overflow-y:auto; overscroll-behavior:contain; padding:14px; border:1px solid rgba(66,232,255,.34); border-radius:17px; background:rgba(15,11,32,.97); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); box-shadow:0 22px 65px rgba(0,0,0,.7),0 0 28px rgba(66,232,255,.13); opacity:0; visibility:hidden; pointer-events:none; transform:translateX(10px) scale(.985); transition:opacity .16s,transform .16s,visibility .16s; z-index:999; }
+  .chapter-item.open:not(.dismissed) .chapter-popover { opacity:1; visibility:visible; pointer-events:auto; transform:translateX(0) scale(1); }
+  .chapter-status { display:inline-flex; width:max-content; max-width:100%; margin-top:4px; padding:3px 6px; border-radius:999px; font-size:.53rem; font-style:normal; font-weight:850; letter-spacing:.06em; line-height:1.2; }
+  .chapter-status.reduced { color:#ffd66b; border:1px solid rgba(255,214,107,.22); background:rgba(255,214,107,.07); }
+  .chapter-status.out { color:#ff91aa; border:1px solid rgba(255,100,138,.25); background:rgba(255,100,138,.08); }
+  .test-category-group { border-top:1px solid rgba(174,154,255,.09); }
+  .test-category-title { display:flex; justify-content:space-between; gap:10px; padding:8px 10px 2px; color:var(--cyan); font-size:.68rem; font-weight:800; }
+  .test-category-title span { color:var(--muted); font-size:.61rem; font-weight:500; }
+  .test-status { display:block; margin-top:2px; font-size:.58rem; }
+  .test-status.out { color:#ff91aa; }
+  .test-status.reduced { color:#ffd66b; }
+  .chapter-popover-close { border:0; background:rgba(255,255,255,.07); color:var(--cyan); border-radius:8px; width:27px; height:27px; flex:0 0 auto; cursor:pointer; }
+  .chapter-trigger-main strong.is-out { color:#ff718f; text-decoration:line-through; text-decoration-color:#ff315f; text-decoration-thickness:2px; }
+  .chapter-popover-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:9px; }
+  .chapter-popover-head strong { display:block; font-size:.78rem; line-height:1.35; }
+  .chapter-popover-head small { display:block; margin-top:3px; color:var(--muted); font-size:.64rem; }
+  .chapter-checks { display:grid; gap:7px; }
+  .chapter-check { display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:11px; border:1px solid rgba(174,154,255,.12); background:rgba(255,255,255,.035); cursor:pointer; }
+  .chapter-check:hover { border-color:rgba(155,92,255,.42); background:rgba(155,92,255,.08); }
+  .chapter-check input { width:16px; min-height:16px; height:16px; padding:0; margin:0; accent-color:var(--cyan); flex:0 0 auto; }
+  .chapter-check span { display:grid; gap:2px; font-size:.75rem; font-weight:750; }
+  .chapter-check small { color:var(--muted); font-size:.63rem; font-weight:400; }
+  .chapter-check:has(input:checked) { border-color:rgba(181,255,103,.26); background:rgba(181,255,103,.055); }
+  .chapter-check:has(input:checked) span { color:var(--lime); }
+  .chapter-completion { font-size:.65rem; color:var(--cyan); white-space:nowrap; }
+  .custom-goal-list { display:grid; gap:7px; padding:9px; }
+  .custom-goal-list .task { border:1px solid rgba(174,154,255,.1); border-radius:11px; }
+  .app-menu-wrap { position:relative; }
+  .hamburger { font-size:1.12rem; min-width:42px; }
+  .app-menu { position:absolute; right:0; top:calc(100% + 9px); width:205px; padding:7px; border:1px solid rgba(155,92,255,.35); border-radius:15px; background:rgba(17,12,36,.97); box-shadow:0 16px 44px rgba(0,0,0,.48),0 0 24px rgba(155,92,255,.12); backdrop-filter:blur(22px); z-index:25; animation:popIn .16s ease both; }
+  .app-menu-item { width:100%; display:flex; justify-content:space-between; align-items:center; padding:11px 12px; border:0; border-radius:10px; background:transparent; color:var(--ink); text-align:left; font-size:.78rem; }
+  .app-menu-item:hover { background:rgba(155,92,255,.13); color:var(--cyan); }
+  .app-menu-item span { color:var(--muted); }
+  .test-settings { width:min(790px,100%); }
+  .test-picker-launch { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:12px; border:1px solid rgba(66,232,255,.24); border-radius:12px; background:rgba(66,232,255,.045); color:var(--ink); text-align:left; cursor:pointer; }
+  .test-picker-launch strong { display:block; font-size:.76rem; } .test-picker-launch small { display:block; color:var(--muted); margin-top:3px; font-size:.64rem; }
+  .test-chapter-modal { position:fixed; inset:0; z-index:120; display:none; place-items:center; padding:18px; background:rgba(4,3,12,.68); backdrop-filter:blur(12px); } .test-chapter-modal.open { display:grid; }
+  .test-chapter-modal-card { width:min(860px,calc(100vw - 36px)); height:min(86vh,800px); max-height:86vh; min-height:0; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; overflow:hidden; border:1px solid rgba(66,232,255,.32); border-radius:20px; background:rgba(15,11,32,.98); box-shadow:0 24px 90px rgba(0,0,0,.72),0 0 35px rgba(155,92,255,.12); }
+  .test-subject-tabs { display:flex; gap:7px; flex-wrap:wrap; padding:12px 14px 0; } .test-subject-tab { padding:8px 13px; border:1px solid rgba(174,154,255,.18); border-radius:999px; background:rgba(255,255,255,.035); color:var(--ink); font-size:.7rem; } .test-subject-tab.active { border-color:var(--cyan); color:var(--cyan); background:rgba(66,232,255,.08); }
+  .test-picker-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:12px 14px; } .test-picker-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid var(--line); }
+  .test-picker-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 9px; }
+  .test-picker-head strong { display:block; font-size:.82rem; }
+  .test-picker-head small { display:block; color:var(--muted); font-size:.66rem; margin-top:3px; }
+  .test-chapter-picker { max-height:none; overflow:visible; display:grid; gap:9px; padding:9px; border:1px solid rgba(174,154,255,.13); border-radius:13px; background:rgba(0,0,0,.13); }
+  .test-chapter-group { border:1px solid rgba(174,154,255,.1); border-radius:12px; overflow:hidden; }
+  .test-chapter-group-head { display:flex; align-items:center; justify-content:space-between; padding:9px 10px; background:rgba(155,92,255,.09); }
+  .test-chapter-group-head strong { font-size:.73rem; }
+  .test-chapter-group-head button { border:0; padding:3px 6px; color:var(--cyan); background:transparent; font-size:.65rem; }
+  .test-chapter-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:8px; }
+  .test-chapter-option { display:flex; align-items:flex-start; gap:7px; padding:7px 8px; border-radius:8px; color:#d8d1ed; background:rgba(255,255,255,.025); font-size:.67rem; line-height:1.35; }
+  .test-chapter-option input { width:14px; min-height:14px; height:14px; margin:1px 0 0; padding:0; accent-color:var(--pink); flex:0 0 auto; }
+  .test-chapter-option:has(input:checked) { background:rgba(255,84,203,.08); color:white; }
+  .test-history-panel { margin-top:14px; }
+  .test-list { display:grid; gap:8px; max-height:290px; overflow:auto; }
+  .test-card { padding:12px; border:1px solid rgba(174,154,255,.14); border-radius:13px; background:rgba(255,255,255,.035); }
+  .test-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .test-card strong { display:block; font-size:.8rem; }
+  .test-card small { display:block; color:var(--muted); font-size:.65rem; line-height:1.4; margin-top:4px; }
+  .test-score { color:var(--lime); font-weight:900; font-size:.9rem; white-space:nowrap; }
+  .test-card .bar { margin-top:9px; }
+  .test-card .bar span { background:linear-gradient(90deg,var(--pink),var(--cyan)); }
+  .test-card .btn { margin-top:9px; min-height:30px; padding:5px 9px; font-size:.65rem; }
+  .test-history-summary { color:var(--cyan); font-size:.69rem; }
+  @media (max-width:720px) { .chapter-popover { left:12px; right:12px; top:auto !important; bottom:14px; width:auto; max-height:min(58vh,430px); transform:translateY(10px); } .chapter-item.open:not(.dismissed) .chapter-popover { transform:translateY(0); } .test-chapter-modal { padding:10px; } .test-chapter-modal-card { width:100%; height:min(90vh,820px); max-height:90vh; grid-template-rows:auto auto minmax(0,1fr) auto; } .test-picker-body { padding:10px; } .test-chapter-options { grid-template-columns:1fr; } }
+
+  .toast { position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); opacity:0; pointer-events:none; max-width:min(90vw,520px); background:rgba(19,15,39,.94); color:white; border:1px solid rgba(66,232,255,.32); border-radius:14px; padding:11px 16px; box-shadow:0 0 34px rgba(66,232,255,.13),var(--shadow); transition:opacity .2s,transform .2s; z-index:60; text-align:center; font-size:.82rem; backdrop-filter:blur(18px); }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  .app-footer { margin-top:22px; color:#756d8d; font-size:.68rem; }
+  .cursor-glow { position:fixed; width:320px; height:320px; left:0; top:0; z-index:2000; pointer-events:none; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(145,75,255,.13) 0%,rgba(56,214,255,.065) 32%,transparent 70%); opacity:0; transition:opacity .25s; mix-blend-mode:screen; }
+  .cursor-glow::after { content:""; position:absolute; inset:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan),0 0 25px var(--purple); }
+  @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+  @keyframes popIn { from {opacity:0;transform:translateY(10px) scale(.97)} to {opacity:1;transform:translateY(0) scale(1)} }
+  @media (hover:hover) and (pointer:fine) { body, button, a, input, select, textarea { cursor:none; } .cursor-glow { opacity:.95; } }
+  @media (hover:none), (pointer:coarse) { .cursor-glow { display:none; } }
+  @media (max-width:1200px) { .layout { grid-template-columns:1fr; } .utility-column { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .utility-column .panel { margin:0; } }
+  @media (max-width:980px) { .app { grid-template-columns:1fr; } .sidebar { height:auto; min-height:0; position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; padding:14px 18px; border-right:0; border-bottom:1px solid var(--line); } .brand { grid-column:1; } .user-box { grid-column:2; grid-row:1; } .ring-wrap { display:none; } .side-stats { grid-column:1/-1; grid-template-columns:repeat(3,1fr); } .sidebar-spacer { display:none; } #logoutBtn { grid-column:1/-1; } .content { padding:22px 18px; } }
+  @media (max-width:720px) { .auth-screen { grid-template-columns:1fr; gap:25px; padding:28px 18px; } .auth-hero h1 { font-size:clamp(2.8rem,13vw,4.5rem); } .topbar { display:grid; } .actions { justify-content:flex-start; } .toolbar { grid-template-columns:1fr 1fr; } .subject-overview { grid-template-columns:1fr; } .subject-card { padding:12px 14px; } .subject-percent { display:inline-block; margin-right:12px; } .utility-column { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .content { padding:18px 12px; } .topbar h2 { font-size:1.8rem; } .toolbar, .two { grid-template-columns:1fr; } .actions .btn { flex:1 1 auto; } .task { grid-template-columns:auto minmax(0,1fr); } .task .tag { grid-column:2; justify-self:start; } .settings { padding:15px; max-height:93vh; } .chat-shell, .drawer { padding:9px; } .chat-panel { height:94vh; } .sidebar { padding:12px; } .brand h1 { font-size:.96rem; } .user-box { max-width:46vw; padding:9px; } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-hero">
+      <div class="eyebrow">THE SMARTER WAY TO PREPARE</div><h1><span class="gradient-text">Papai's NEET.</span><br>Study mode: ON.</h1>
+      <p>Your personal NEET command centre. Track Biology, Physics and Chemistry, stay consistent with daily goals, compare progress with friends, and keep your study circle connected.</p><div class="hero-chips"><span class="hero-chip">✦ Biology</span><span class="hero-chip">ϟ Physics</span><span class="hero-chip">⚗ Chemistry</span></div>
+    </div>
+    <div class="auth-card">
+      <h2 id="authTitle">Login</h2>
+      <div class="auth-switch" aria-label="Login options">
+        <button class="auth-mode active" data-auth-mode="login" type="button">Login</button>
+        <button class="auth-mode" data-auth-mode="create" type="button">Create account</button>
+      </div>
+      <form class="form-grid" id="authForm">
+        <label class="field">
+          <span>Unique username</span>
+          <input id="authUsername" required maxlength="24" autocomplete="username" placeholder="example: papai_student" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="authPassword" required minlength="4" maxlength="64" type="password" autocomplete="current-password" placeholder="At least 4 characters" />
+        </label>
+        <label class="field hidden" id="authDisplayWrap">
+          <span>Display name</span>
+          <input id="authDisplay" maxlength="36" placeholder="Your name for friends" />
+        </label>
+        <button class="btn primary" id="authSubmit" type="submit">Login</button>
+        <p id="authHint">Use the username and password you created. New users can switch to Create account.</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="app hidden" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 39c8-6 12-13 12-21 0-5-3-9-8-9-3 0-5 2-6 4-1-2-3-4-6-4-5 0-8 4-8 9 0 8 5 15 16 21Z" fill="#f8fff9"/>
+            <path d="M16 25c6 0 13-4 17-11" stroke="#2d7d55" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Papai's NEET</h1>
+          <p>Study command centre</p>
+        </div>
+      </div>
+
+      <div class="user-box">
+        <strong id="currentName"></strong>
+        <small id="currentUsername"></small>
+      </div>
+
+      <div class="ring-wrap">
+        <div class="ring" id="progressRing">
+          <div class="ring-inner">
+            <div>
+              <strong id="percentText">0%</strong>
+              <span>completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-stats">
+        <div class="stat-row"><span>Done</span><strong id="doneCount">0</strong></div>
+        <div class="stat-row"><span>Pending</span><strong id="pendingCount">0</strong></div>
+        <div class="stat-row"><span>Total</span><strong id="totalCount">0</strong></div>
+      </div>
+
+      <button class="btn" id="logoutBtn" type="button">Logout</button>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h2>Welcome to your <span class="gradient-text">NEET zone.</span></h2>
+          <p>Choose Biology, Physics or Chemistry, browse its ExamSide-style categories, then open any chapter to tick PYQs, Revision and Short Notes. Historical topics are labelled; the hamburger menu keeps your test records.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="addTaskTop" type="button">Add task</button>
+          <button class="btn" id="friendsBtn" type="button">♧ Friends</button>
+          <button class="btn" id="reminderBtn" type="button">◷ Reminder</button>
+          <button class="btn dark" id="chatBtn" type="button">✉ Chat</button>
+          <div class="app-menu-wrap">
+            <button class="btn icon hamburger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+            <div class="app-menu hidden" id="appMenu" role="menu">
+              <button class="app-menu-item" id="openTestsBtn" type="button" role="menuitem">▤ Test tracker <span>↗</span></button>
+              <button class="app-menu-item" id="settingsBtn" type="button" role="menuitem">⚙ Settings <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="subject-overview" id="subjectOverview" aria-label="Subject progress"></section>
+
+      <nav class="subject-tabs" id="subjectTabs" aria-label="Choose subject"></nav>
+
+      <section class="toolbar" aria-label="Planner controls">
+        <label class="field search">
+          <span>Search</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchBox" type="search" placeholder="Search chapters or tasks" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="statusFilter">
+            <option value="all">All tasks</option>
+            <option value="pending">Pending only</option>
+            <option value="done">Completed only</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Type</span>
+          <select id="typeFilter">
+            <option value="all">All checklist items</option>
+            <option value="PYQs">PYQs</option>
+            <option value="Revision">Revision</option>
+            <option value="Short Notes">Short Notes</option>
+            <option value="Custom">Custom goals</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>View</span>
+          <select id="viewUser"></select>
+        </label>
+      </section>
+
+      <nav class="tabs" id="tabs" aria-label="Class filters"></nav>
+
+      <div class="layout">
+        <section class="grid" id="plannerGrid" aria-live="polite"></section>
+
+        <aside class="utility-column">
+          <section class="panel">
+            <h2>✦ Study circle</h2>
+            <p>Add classmates and check how your group is progressing.</p>
+            <div class="friend-list" id="friendList"></div>
+            <div class="panel-actions"><button class="btn primary" id="addFriendBtn" type="button">＋ Add friend</button></div>
+          </section>
+
+          <section class="panel">
+            <h2>◷ Your reminders</h2>
+            <p>Little nudges to keep your goals moving.</p>
+            <div class="reminder-list" id="reminderList"></div>
+            <div class="panel-actions"><button class="btn" id="newReminderBtn" type="button">＋ New reminder</button></div>
+          </section>
+        </aside>
+      </div>
+      <footer class="app-footer">Chapter arrangement follows <a href="https://questions.examside.com/past-years/medical/neet" target="_blank" rel="noopener">ExamSide's NEET chapter-wise PYQ map</a>. Red tags indicate topics ExamSide marked outside its 2026 syllabus; amber tags indicate reduced topics. These labels describe ExamSide's 2026 listing, not a confirmed NEET 2027 syllabus. Check the <a href="https://neet.nta.nic.in/document/syllabus-for-neet-ug-2026-examination/" target="_blank" rel="noopener">official NEET (UG) syllabus</a> for exam-syllabus decisions.</footer>
+    </main>
+  </div>
+
+  <section class="drawer" id="testDrawer" aria-hidden="true">
+    <div class="backdrop" id="testBackdrop"></div>
+    <aside class="settings test-settings" role="dialog" aria-modal="true" aria-labelledby="testTrackerTitle">
+      <div class="settings-head">
+        <div><div class="eyebrow">MEASURE YOUR GROWTH</div><h2 id="testTrackerTitle">Test tracker</h2></div>
+        <button class="btn icon" id="closeTests" type="button" aria-label="Close test tracker">✕</button>
+      </div>
+      <section class="panel">
+        <h2>＋ Add a test</h2>
+        <form class="form-grid" id="testForm">
+          <div class="two">
+            <label class="field"><span>Test date</span><input id="testDate" type="date" required /></label>
+            <label class="field"><span>Test name</span><input id="testName" type="text" maxlength="70" placeholder="Example: Full syllabus mock 01" required /></label>
+          </div>
+          <div class="two">
+            <label class="field"><span>Marks obtained</span><input id="testMarks" type="number" min="0" step="0.5" placeholder="Example: 542" required /></label>
+            <label class="field"><span>Total marks</span><input id="testTotal" type="number" min="1" step="0.5" value="720" required /></label>
+          </div>
+          <div class="test-picker-head">
+            <div><strong>Chapters covered</strong><small>Select multiple chapters across subjects.</small></div>
+            <span class="tag" id="testSelectedCount">0 selected</span>
+          </div>
+          <button class="test-picker-launch" id="openTestChapterPicker" type="button"><span><strong>＋ Choose chapters</strong><small id="testChapterPreview">Open subject-wise chapter selector</small></span><span>↗</span></button>
+          <div id="testChapterSelection" class="hidden"></div>
+          <button class="btn primary" type="submit">Save test result</button>
+        </form>
+      </section>
+      <section class="panel test-history-panel">
+        <div class="test-picker-head"><div><h2>Test history</h2><small id="testHistorySummary">Your saved test results will appear here.</small></div></div>
+        <div class="test-list" id="testList"></div>
+      </section>
+    </aside>
+  </section>
+
+  <section class="test-chapter-modal" id="testChapterModal" aria-hidden="true">
+    <div class="test-chapter-modal-card" role="dialog" aria-modal="true" aria-labelledby="testChapterModalTitle">
+      <header class="settings-head" style="padding:14px 16px 0;margin:0"><div><div class="eyebrow">TEST COVERAGE</div><h2 id="testChapterModalTitle">Choose chapters</h2></div><button class="btn icon" id="closeTestChapterPicker" type="button" aria-label="Close chapter selector">✕</button></header>
+      <nav class="test-subject-tabs" id="testSubjectTabs"></nav>
+      <div class="test-picker-body"><div class="test-chapter-picker" id="testChapterPickerBody"></div></div>
+      <footer class="test-picker-footer"><span class="tag" id="testPickerCount">0 selected</span><button class="btn primary" id="doneTestChapterPicker" type="button">Done selecting</button></footer>
+    </div>
+  </section>
+
+  <section class="drawer" id="friendDrawer" aria-hidden="true">
+    <div class="backdrop" id="friendBackdrop"></div>
+    <aside class="settings compact-modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+      <div class="settings-head"><h2 id="friendsTitle">Add to your study circle</h2><button class="btn icon" id="closeFriends" type="button" aria-label="Close">✕</button></div>
+      <section class="panel">
+        <p>Enter your friend's exact Papai's NEET username.</p>
+        <form class="form-grid" id="friendForm">
+          <label class="field"><span>Unique username</span><input id="friendUsername" maxlength="24" placeholder="friend_username" required /></label>
+          <button class="btn primary" type="submit">Add friend</button>
+        </form>
+      </section>
+    </aside>
+  </section>
+
+  <section class="drawer" id="reminderDrawer" aria-hidden="true">
+    <div class="backdrop" id="reminderBackdrop"></div>
+    <aside class="settings compact-modal" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+      <div class="settings-head"><h2 id="reminderTitle">Send a reminder</h2><button class="btn icon" id="closeReminder" type="button" aria-label="Close">✕</button></div>
+      <section class="panel">
+        <form class="form-grid" id="reminderForm">
+          <label class="field"><span>Friend</span><select id="reminderTo"></select></label>
+          <label class="field"><span>Reminder</span><textarea id="reminderText" maxlength="160" placeholder="Example: Finish Electrostatics PYQs today"></textarea></label>
+          <label class="field"><span>Date</span><input id="reminderDate" type="date" /></label>
+          <button class="btn primary" type="submit">Send reminder</button>
+        </form>
+      </section>
+    </aside>
+  </section>
+
+  <section class="drawer" id="drawer" aria-hidden="true">
+    <div class="backdrop" id="closeBackdrop"></div>
+    <aside class="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="btn icon" id="closeSettings" type="button" title="Close settings">✕</button>
+      </div>
+
+      <div class="panel">
+        <h2>Add your own task</h2>
+        <form class="form-grid" id="taskForm">
+          <label class="field">
+            <span>Task name</span>
+            <input id="taskName" required maxlength="90" placeholder="Revise diagrams of Human Reproduction" />
+          </label>
+          <label class="field">
+            <span>Subject</span>
+            <select id="taskSubject"><option>Biology</option><option>Physics</option><option>Chemistry</option></select>
+          </label>
+          <div class="two">
+            <label class="field">
+              <span>Class</span>
+              <select id="taskClass">
+                <option>Class XI</option>
+                <option>Class XII</option>
+                <option>Class XI &amp; XII</option>
+                <option>Extra Practice</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Type</span>
+              <select id="taskType">
+                <option>Custom</option>
+                <option>Theory</option>
+                <option>NCERT</option>
+                <option>PYQ</option>
+                <option>Revision</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Unit</span>
+            <select id="taskUnit"></select>
+          </label>
+          <label class="field">
+            <span>Note</span>
+            <textarea id="taskNote" maxlength="160" placeholder="Optional note, source, or deadline"></textarea>
+          </label>
+          <button class="btn primary" type="submit">Save task</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>My custom tasks</h2>
+        <div class="custom-list" id="customList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Firebase sync</h2>
+        <div class="form-grid">
+          <label class="field">
+            <span>Firebase config</span>
+            <textarea id="firebaseConfig" spellcheck="false" placeholder='Paste config JSON: {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          </label>
+          <div class="two">
+            <button class="btn primary" id="connectFirebaseBtn" type="button">Connect Firebase</button>
+            <button class="btn" id="syncFirebaseBtn" type="button">Sync now</button>
+          </div>
+          <button class="btn danger" id="disconnectFirebaseBtn" type="button">Use this browser only</button>
+          <p id="firebaseStatus">Firebase is not connected.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Data</h2>
+        <div class="form-grid">
+          <button class="btn" id="exportBtn" type="button">Download backup</button>
+          <label class="field">
+            <span>Restore backup</span>
+            <input id="importFile" type="file" accept="application/json" />
+          </label>
+          <button class="btn danger" id="resetBtn" type="button">Reset this browser data</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="chat-shell" id="chatShell" aria-hidden="true">
+    <div class="backdrop" id="chatBackdrop"></div>
+    <aside class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <header class="chat-head">
+        <h2 id="chatTitle">Common chat</h2>
+        <button class="btn icon" id="closeChat" type="button" title="Close chat">X</button>
+      </header>
+      <div class="messages" id="messages"></div>
+      <form class="chat-form" id="chatForm">
+        <textarea id="chatText" maxlength="240" placeholder="Message everyone..."></textarea>
+        <div class="two">
+          <select id="challengeTo">
+            <option value="">Challenge everyone</option>
+          </select>
+          <input id="challengeDue" type="date" />
+        </div>
+        <div class="row-actions">
+          <button class="btn" id="challengeBtn" type="button">Give challenge</button>
+          <button class="btn primary" type="submit">Send</button>
+        </div>
+      </form>
+    </aside>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <script>
+    const STORAGE_KEY = "neetBioGroupPlanner.v2";
+    const FIREBASE_CONFIG_KEY = "neetBioGroupPlanner.firebaseConfig";
+    const SESSION_USER_KEY = "neetBioGroupPlanner.currentSessionUser";
+    const oldKey = "neetBioSuccessPlanner.v1";
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBTdCQMehaLtOexCslrx1NA9A2BcMzke98",
+      authDomain: "neet2027-99fd6.firebaseapp.com",
+      projectId: "neet2027-99fd6",
+      storageBucket: "neet2027-99fd6.firebasestorage.app",
+      messagingSenderId: "1081606765801",
+      appId: "1:1081606765801:web:9d94217ba2f501129b8478",
+      measurementId: "G-YN8QVR5F1J"
+    };
+
+    // Original catalogue retained only as a migration map so progress from the previous
+    // Papai's NEET version can be recognised after the ExamSide-style reorganisation.
+    const legacySyllabus = [
+      ["Biology", "Class XI", "Diversity in the Living World", ["The Living World", "Biological Classification", "Plant Kingdom", "Animal Kingdom"]],
+      ["Biology", "Class XI", "Structural Organisation", ["Morphology of Flowering Plants", "Anatomy of Flowering Plants", "Structural Organisation in Animals"]],
+      ["Biology", "Class XI", "Cell Structure and Function", ["Cell: The Unit of Life", "Biomolecules", "Cell Cycle and Cell Division"]],
+      ["Biology", "Class XI", "Plant Physiology", ["Photosynthesis in Higher Plants", "Respiration in Plants", "Plant Growth and Development"]],
+      ["Biology", "Class XI", "Human Physiology", ["Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products and Their Elimination", "Locomotion and Movement", "Neural Control and Coordination", "Chemical Coordination and Integration"]],
+      ["Biology", "Class XII", "Reproduction", ["Sexual Reproduction in Flowering Plants", "Human Reproduction", "Reproductive Health"]],
+      ["Biology", "Class XII", "Genetics and Evolution", ["Principles of Inheritance and Variation", "Molecular Basis of Inheritance", "Evolution"]],
+      ["Biology", "Class XII", "Biology in Human Welfare", ["Human Health and Disease", "Microbes in Human Welfare"]],
+      ["Biology", "Class XII", "Biotechnology", ["Biotechnology: Principles and Processes", "Biotechnology and Its Applications"]],
+      ["Biology", "Class XII", "Ecology and Environment", ["Organisms and Populations", "Ecosystem", "Biodiversity and Conservation"]],
+      ["Physics", "Class XI", "Measurements & Mechanics", ["Physics and Measurement", "Kinematics", "Laws of Motion", "Work, Energy and Power", "Rotational Motion", "Gravitation"]],
+      ["Physics", "Class XI", "Matter & Thermal Physics", ["Properties of Solids and Liquids", "Thermodynamics", "Kinetic Theory of Gases"]],
+      ["Physics", "Class XI", "Oscillations & Waves", ["Oscillations and Waves"]],
+      ["Physics", "Class XI & XII", "Experimental Skills", ["Experimental Skills"]],
+      ["Physics", "Class XII", "Electricity & Magnetism", ["Electrostatics", "Current Electricity", "Magnetic Effects of Current and Magnetism", "Electromagnetic Induction and Alternating Currents"]],
+      ["Physics", "Class XII", "Waves & Optics", ["Electromagnetic Waves", "Optics"]],
+      ["Physics", "Class XII", "Modern Physics & Electronics", ["Dual Nature of Matter and Radiation", "Atoms and Nuclei", "Electronic Devices"]],
+      ["Chemistry", "Class XI", "Physical Chemistry", ["Some Basic Concepts in Chemistry", "Atomic Structure", "Chemical Bonding and Molecular Structure", "Chemical Thermodynamics", "Equilibrium"]],
+      ["Chemistry", "Class XII", "Physical Chemistry", ["Solutions", "Redox Reactions and Electrochemistry", "Chemical Kinetics"]],
+      ["Chemistry", "Class XI", "Inorganic Chemistry", ["Classification of Elements and Periodicity in Properties"]],
+      ["Chemistry", "Class XI & XII", "Inorganic Chemistry", ["p-Block Elements"]],
+      ["Chemistry", "Class XII", "Inorganic Chemistry", ["d- and f-Block Elements", "Coordination Compounds"]],
+      ["Chemistry", "Class XI", "Organic Chemistry", ["Purification and Characterisation of Organic Compounds", "Some Basic Principles of Organic Chemistry", "Hydrocarbons"]],
+      ["Chemistry", "Class XII", "Organic Chemistry", ["Organic Compounds Containing Halogens", "Organic Compounds Containing Oxygen", "Organic Compounds Containing Nitrogen", "Biomolecules"]],
+      ["Chemistry", "Class XI & XII", "Practical Chemistry", ["Principles Related to Practical Chemistry"]]
+    ];
+
+    // Subject > ExamSide category > chapter. Historical headings are retained and
+    // clearly tagged when ExamSide marks them outside/reduced in its 2026 listing.
+    const syllabus = [
+      // BIOLOGY — Botany
+      ["Biology", "Class XI", "Botany", [
+        "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants",
+        "Anatomy of Flowering Plants", "Cell - The Unit of Life", "Biomolecules", "Cell Cycle and Cell Division",
+        "Transport in Plants", "Mineral Nutrition", "Photosynthesis in Higher Plants", "Respiration in Plants",
+        "Plant Growth and Development"
+      ]],
+      ["Biology", "Class XII", "Botany", [
+        "Sexual Reproduction in Flowering Plants", "Principles of Inheritance and Variation", "Molecular Basis of Inheritance",
+        "Strategies for Enhancement in Food Production", "Microbes in Human Welfare", "Biotechnology: Principles and Processes",
+        "Biotechnology and Its Applications", "Organisms and Populations", "Ecosystem", "Biodiversity and Conservation",
+        "Environmental Issues"
+      ]],
+      // BIOLOGY — Zoology
+      ["Biology", "Class XI", "Zoology", [
+        "Animal Kingdom", "Structural Organisation in Animals", "Digestion and Absorption", "Breathing and Exchange of Gases",
+        "Body Fluids and Its Circulation", "Excretory Products and Their Elimination", "Locomotion and Movement",
+        "Neural Control and Coordination", "Chemical Coordination and Integration"
+      ]],
+      ["Biology", "Class XII", "Zoology", [
+        "Reproduction in Organisms", "Human Reproduction", "Reproductive Health", "Evolution", "Human Health and Diseases"
+      ]],
+
+      // PHYSICS — ExamSide's four main categories, plus the current official practical unit.
+      ["Physics", "Class XI", "Mechanics", [
+        "Units & Measurement", "Vector Algebra", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion",
+        "Work, Energy and Power", "Center of Mass and Collision", "Rotational Motion", "Gravitation", "Properties of Matter",
+        "Heat and Thermodynamics", "Oscillations", "Waves"
+      ]],
+      ["Physics", "Class XII", "Electricity", [
+        "Electrostatics", "Current Electricity", "Capacitor", "Moving Charges and Magnetism", "Magnetism and Matter",
+        "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves"
+      ]],
+      ["Physics", "Class XII", "Optics", ["Geometrical Optics", "Wave Optics"]],
+      ["Physics", "Class XII", "Modern Physics", ["Atoms and Nuclei", "Dual Nature of Radiation and Matter", "Semiconductor Electronics"]],
+      ["Physics", "Class XI & XII", "Experimental Skills", ["Experimental Skills"]],
+
+      // CHEMISTRY — exact top-level branches from ExamSide.
+      ["Chemistry", "Class XI & XII", "Physical Chemistry", [
+        "Some Basic Concepts of Chemistry", "Structure of Atom", "Redox Reactions", "Gaseous State", "Chemical Equilibrium",
+        "Ionic Equilibrium", "Solutions", "Thermodynamics", "Electrochemistry", "Chemical Kinetics", "Nuclear Chemistry",
+        "Solid State", "Surface Chemistry"
+      ]],
+      ["Chemistry", "Class XI & XII", "Inorganic Chemistry", [
+        "Periodic Table and Periodicity", "Chemical Bonding and Molecular Structure", "Processes of Isolation of Elements",
+        "s-Block Elements", "Hydrogen", "p-Block Elements", "d and f Block Elements", "Coordination Compounds",
+        "Environmental Chemistry", "Practical Chemistry"
+      ]],
+      ["Chemistry", "Class XI & XII", "Organic Chemistry", [
+        "Some Basic Concepts of Organic Chemistry", "Hydrocarbons", "Haloalkanes and Haloarenes", "Alcohol, Phenols and Ethers",
+        "Aldehydes, Ketones and Carboxylic Acids", "Organic Compounds Containing Nitrogen", "Polymers", "Biomolecules",
+        "Chemistry in Everyday Life"
+      ]]
+    ];
+
+    const chapterStatuses = {
+      "Biology|The Living World": "reduced", "Biology|Plant Kingdom": "reduced",
+      "Biology|Anatomy of Flowering Plants": "reduced", "Biology|Biomolecules": "reduced",
+      "Biology|Transport in Plants": "out", "Biology|Mineral Nutrition": "out",
+      "Biology|Plant Growth and Development": "reduced", "Biology|Sexual Reproduction in Flowering Plants": "reduced",
+      "Biology|Strategies for Enhancement in Food Production": "out", "Biology|Microbes in Human Welfare": "reduced",
+      "Biology|Ecosystem": "reduced", "Biology|Environmental Issues": "out",
+      "Biology|Structural Organisation in Animals": "reduced", "Biology|Digestion and Absorption": "out",
+      "Biology|Body Fluids and Its Circulation": "reduced", "Biology|Neural Control and Coordination": "reduced",
+      "Biology|Chemical Coordination and Integration": "reduced", "Biology|Reproduction in Organisms": "out",
+      "Biology|Human Reproduction": "reduced", "Biology|Human Health and Diseases": "reduced",
+
+      "Physics|Heat and Thermodynamics": "reduced", "Physics|Oscillations": "reduced", "Physics|Waves": "reduced",
+      "Physics|Current Electricity": "reduced", "Physics|Moving Charges and Magnetism": "reduced",
+      "Physics|Magnetism and Matter": "reduced", "Physics|Geometrical Optics": "reduced", "Physics|Wave Optics": "reduced",
+      "Physics|Atoms and Nuclei": "reduced", "Physics|Dual Nature of Radiation and Matter": "reduced",
+      "Physics|Semiconductor Electronics": "reduced",
+
+      "Chemistry|Some Basic Concepts of Chemistry": "reduced", "Chemistry|Structure of Atom": "reduced",
+      "Chemistry|Gaseous State": "out", "Chemistry|Nuclear Chemistry": "reduced",
+      "Chemistry|Solid State": "out", "Chemistry|Surface Chemistry": "out",
+      "Chemistry|Periodic Table and Periodicity": "reduced", "Chemistry|Processes of Isolation of Elements": "out",
+      "Chemistry|s-Block Elements": "out", "Chemistry|Hydrogen": "out", "Chemistry|Environmental Chemistry": "out",
+      "Chemistry|Some Basic Concepts of Organic Chemistry": "reduced", "Chemistry|Haloalkanes and Haloarenes": "reduced",
+      "Chemistry|Polymers": "out", "Chemistry|Chemistry in Everyday Life": "out"
+    };
+
+    // New chapter names mapped to the previous release's chapter labels for progress migration.
+    const legacyChapterAliases = {
+      "Biology|Cell - The Unit of Life": "Cell: The Unit of Life",
+      "Biology|Body Fluids and Its Circulation": "Body Fluids and Circulation",
+      "Biology|Human Health and Diseases": "Human Health and Disease",
+      "Physics|Units & Measurement": "Physics and Measurement",
+      "Physics|Properties of Matter": "Properties of Solids and Liquids",
+      "Physics|Heat and Thermodynamics": "Thermodynamics",
+      "Physics|Oscillations": "Oscillations and Waves",
+      "Physics|Moving Charges and Magnetism": "Magnetic Effects of Current and Magnetism",
+      "Physics|Electromagnetic Induction": "Electromagnetic Induction and Alternating Currents",
+      "Physics|Geometrical Optics": "Optics",
+      "Physics|Dual Nature of Radiation and Matter": "Dual Nature of Matter and Radiation",
+      "Physics|Semiconductor Electronics": "Electronic Devices",
+      "Chemistry|Structure of Atom": "Atomic Structure",
+      "Chemistry|Thermodynamics": "Chemical Thermodynamics",
+      "Chemistry|Electrochemistry": "Redox Reactions and Electrochemistry",
+      "Chemistry|Periodic Table and Periodicity": "Classification of Elements and Periodicity in Properties",
+      "Chemistry|Some Basic Concepts of Organic Chemistry": "Some Basic Principles of Organic Chemistry",
+      "Chemistry|Haloalkanes and Haloarenes": "Organic Compounds Containing Halogens",
+      "Chemistry|Practical Chemistry": "Principles Related to Practical Chemistry"
+    };
+
+    const baseTasks = syllabus.flatMap(([subject, className, unit, chapters]) => {
+      return chapters.flatMap(chapter => ["PYQs", "Revision", "Short Notes"].map(type => ({
+        id: `${subject.toLowerCase()}-${slug(`${className}-${unit}-${chapter}-${type}`)}`,
+        subject, name: `${chapter} - ${type}`, className, unit, type,
+        note: type === "PYQs" ? "Solve previous-year questions and review mistakes" :
+          type === "Revision" ? "Revise key concepts, diagrams, formulas and reactions" :
+          "Prepare concise notes for quick revision",
+        custom: false
+      })));
+    });
+    const checklistTypes = [
+      { id: "pyqs", label: "PYQs", hint: "Previous-year questions and practice" },
+      { id: "revision", label: "Revision", hint: "Revise concepts, formulas and key points" },
+      { id: "shortNotes", label: "Short Notes", hint: "Prepare quick notes for last-minute revision" }
+    ];
+
+    function chapterCatalog() {
+      const legacyByName = new Map();
+      legacySyllabus.forEach(([subject, oldClass, oldUnit, chapters]) => {
+        chapters.forEach(oldName => legacyByName.set(`${subject}|${oldName}`, { className: oldClass, unit: oldUnit, name: oldName }));
+      });
+      return syllabus.flatMap(([subject, className, unit, chapters]) => chapters.map(name => {
+        const lookupName = legacyChapterAliases[`${subject}|${name}`] || name;
+        const legacy = legacyByName.get(`${subject}|${lookupName}`);
+        const idClass = legacy?.className || className;
+        const idUnit = legacy?.unit || unit;
+        const idName = legacy?.name || name;
+        const statusType = chapterStatuses[`${subject}|${name}`] || "current";
+        return {
+          id: `${subject.toLowerCase()}-${slug(`${idClass}-${idUnit}-${idName}`)}`,
+          subject, className, unit, name, statusType,
+          statusLabel: statusType === "out" ? "Outside ExamSide's 2026 syllabus" : statusType === "reduced" ? "Syllabus reduced in ExamSide's 2026 listing" : ""
+        };
+      }));
+    }
+    const chaptersCatalog = chapterCatalog();
+    const chaptersById = new Map(chaptersCatalog.map(chapter => [chapter.id, chapter]));
+
+    let db = loadDb();
+    let currentUser = sessionStorage.getItem(SESSION_USER_KEY) || "";
+    let viewedUser = currentUser;
+    let authMode = "login";
+    let filters = { subject: "All", tab: "All", status: "all", type: "all", search: "" };
+    let firebaseState = {
+      enabled: false,
+      busy: false,
+      applyingRemote: false,
+      config: loadFirebaseConfig(),
+      firestore: null,
+      docRef: null,
+      unsubscribe: null,
+      timer: 0
+    };
+
+    const $ = id => document.getElementById(id);
+    const els = {
+      authScreen: $("authScreen"), app: $("app"), authForm: $("authForm"), authTitle: $("authTitle"), authUsername: $("authUsername"), authPassword: $("authPassword"), authDisplay: $("authDisplay"), authDisplayWrap: $("authDisplayWrap"), authSubmit: $("authSubmit"), authHint: $("authHint"),
+      currentName: $("currentName"), currentUsername: $("currentUsername"), logoutBtn: $("logoutBtn"),
+      doneCount: $("doneCount"), pendingCount: $("pendingCount"), totalCount: $("totalCount"), percentText: $("percentText"), progressRing: $("progressRing"),
+      searchBox: $("searchBox"), statusFilter: $("statusFilter"), typeFilter: $("typeFilter"), viewUser: $("viewUser"), tabs: $("tabs"), subjectTabs: $("subjectTabs"), subjectOverview: $("subjectOverview"), plannerGrid: $("plannerGrid"),
+      friendForm: $("friendForm"), friendUsername: $("friendUsername"), friendList: $("friendList"), friendsBtn: $("friendsBtn"), addFriendBtn: $("addFriendBtn"), friendDrawer: $("friendDrawer"), friendBackdrop: $("friendBackdrop"), closeFriends: $("closeFriends"), reminderBtn: $("reminderBtn"), newReminderBtn: $("newReminderBtn"), reminderDrawer: $("reminderDrawer"), reminderBackdrop: $("reminderBackdrop"), closeReminder: $("closeReminder"), reminderForm: $("reminderForm"), reminderTo: $("reminderTo"), reminderText: $("reminderText"), reminderDate: $("reminderDate"), reminderList: $("reminderList"),
+      drawer: $("drawer"), settingsBtn: $("settingsBtn"), addTaskTop: $("addTaskTop"), closeSettings: $("closeSettings"), closeBackdrop: $("closeBackdrop"),
+      taskForm: $("taskForm"), taskName: $("taskName"), taskSubject: $("taskSubject"), taskClass: $("taskClass"), taskType: $("taskType"), taskUnit: $("taskUnit"), taskNote: $("taskNote"), customList: $("customList"),
+      exportBtn: $("exportBtn"), importFile: $("importFile"), resetBtn: $("resetBtn"),
+      firebaseConfig: $("firebaseConfig"), firebaseStatus: $("firebaseStatus"), connectFirebaseBtn: $("connectFirebaseBtn"), syncFirebaseBtn: $("syncFirebaseBtn"), disconnectFirebaseBtn: $("disconnectFirebaseBtn"),
+      chatShell: $("chatShell"), chatBtn: $("chatBtn"), closeChat: $("closeChat"), chatBackdrop: $("chatBackdrop"), messages: $("messages"), chatForm: $("chatForm"), chatText: $("chatText"), challengeBtn: $("challengeBtn"), challengeTo: $("challengeTo"), challengeDue: $("challengeDue"),
+      menuToggle: $("menuToggle"), appMenu: $("appMenu"), openTestsBtn: $("openTestsBtn"), testDrawer: $("testDrawer"), testBackdrop: $("testBackdrop"), closeTests: $("closeTests"), testForm: $("testForm"), testDate: $("testDate"), testName: $("testName"), testMarks: $("testMarks"), testTotal: $("testTotal"), testChapterSelection: $("testChapterSelection"), openTestChapterPicker: $("openTestChapterPicker"), testChapterPreview: $("testChapterPreview"), testChapterModal: $("testChapterModal"), testSubjectTabs: $("testSubjectTabs"), testChapterPickerBody: $("testChapterPickerBody"), closeTestChapterPicker: $("closeTestChapterPicker"), doneTestChapterPicker: $("doneTestChapterPicker"), testPickerCount: $("testPickerCount"), testSelectedCount: $("testSelectedCount"), testList: $("testList"), testHistorySummary: $("testHistorySummary"),
+      toast: $("toast")
+    };
+
+    function loadDb() {
+      const fresh = { currentUser: "", users: {}, chat: [] };
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (stored && stored.users && stored.chat) return stored;
+      } catch {}
+
+      try {
+        const old = JSON.parse(localStorage.getItem(oldKey) || "null");
+        if (old && (old.done || old.customTasks)) {
+          fresh.users.student = createUser("student", "Student", old.done || {}, old.customTasks || []);
+          fresh.currentUser = "student";
+        }
+      } catch {}
+      return fresh;
+    }
+
+    function loadFirebaseConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(FIREBASE_CONFIG_KEY) || "null") || DEFAULT_FIREBASE_CONFIG;
+      } catch {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+    }
+
+    function parseFirebaseConfig() {
+      const raw = els.firebaseConfig.value.trim();
+      if (!raw) throw new Error("Paste your Firebase config first");
+      const config = JSON.parse(raw);
+      if (!config.apiKey || !config.projectId || !config.appId) {
+        throw new Error("Config needs apiKey, projectId, and appId");
+      }
+      return config;
+    }
+
+    function createUser(username, displayName, done = {}, customTasks = [], passwordHash = "") {
+      return {
+        username,
+        displayName: displayName || username,
+        passwordHash,
+        done,
+        customTasks,
+        chapterProgress: {},
+        tests: [],
+        friends: [],
+        reminders: [],
+        challengeDone: {}
+      };
+    }
+
+    function ensureUserData(user) {
+      if (!user) return user;
+      user.done = user.done || {};
+      user.customTasks = Array.isArray(user.customTasks) ? user.customTasks : [];
+      user.chapterProgress = user.chapterProgress || {};
+      user.tests = Array.isArray(user.tests) ? user.tests : [];
+      user.friends = Array.isArray(user.friends) ? user.friends : [];
+      user.reminders = Array.isArray(user.reminders) ? user.reminders : [];
+      return user;
+    }
+
+    function legacyChapterDone(user, chapter, typeId) {
+      const legacyTypes = typeId === "pyqs" ? ["PYQ"] : typeId === "revision" ? ["Revision"] : ["NCERT", "Theory"];
+      const aliasName = legacyChapterAliases[`${chapter.subject}|${chapter.name}`] || chapter.name;
+      const legacy = legacySyllabus.flatMap(([subject, oldClass, oldUnit, names]) =>
+        names.filter(name => subject === chapter.subject && name === aliasName).map(name => ({ className: oldClass, unit: oldUnit, name }))
+      )[0] || { className: chapter.className, unit: chapter.unit, name: aliasName };
+      return legacyTypes.some(type => {
+        const suffix = slug(`${legacy.className}-${legacy.unit}-${legacy.name}-${type}`);
+        const id = chapter.subject === "Biology" ? suffix : `${chapter.subject.toLowerCase()}-${suffix}`;
+        return Boolean(user.done && user.done[id]);
+      });
+    }
+
+    function chapterCheckDone(user, chapter, typeId) {
+      const saved = user.chapterProgress && user.chapterProgress[chapter.id];
+      if (saved && Object.prototype.hasOwnProperty.call(saved, typeId)) return Boolean(saved[typeId]);
+      // Read the old chapter-task flags so existing progress carries forward into the new three-item checklist.
+      return legacyChapterDone(user, chapter, typeId);
+    }
+
+    function chapterProgressCount(user, chapter) {
+      return checklistTypes.filter(item => chapterCheckDone(user, chapter, item.id)).length;
+    }
+
+    function cloudPayload() {
+      return {
+        users: db.users || {},
+        chat: db.chat || []
+      };
+    }
+
+    function applyCloudPayload(payload) {
+      if (!payload || !payload.users || !payload.chat) return;
+      db.users = payload.users;
+      db.chat = payload.chat;
+      db.currentUser = currentUser;
+      if (currentUser && !db.users[currentUser]) currentUser = "";
+      if (viewedUser && !db.users[viewedUser]) viewedUser = currentUser;
+    }
+
+    function saveDb() {
+      db.currentUser = currentUser;
+      if (currentUser) {
+        sessionStorage.setItem(SESSION_USER_KEY, currentUser);
+      } else {
+        sessionStorage.removeItem(SESSION_USER_KEY);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      scheduleCloudSave();
+      renderFirebaseStatus();
+    }
+
+    function scheduleCloudSave() {
+      if (!firebaseState.enabled || !firebaseState.docRef || firebaseState.applyingRemote) return;
+      clearTimeout(firebaseState.timer);
+      firebaseState.timer = setTimeout(() => pushCloud(), 500);
+    }
+
+    async function pushCloud() {
+      if (!firebaseState.docRef) return;
+      firebaseState.busy = true;
+      renderFirebaseStatus("Saving to Firebase...");
+      try {
+        const { setDoc, serverTimestamp } = firebaseState.api;
+        await setDoc(firebaseState.docRef, {
+          ...cloudPayload(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        renderFirebaseStatus("Firebase connected. Latest changes saved.");
+      } catch (error) {
+        renderFirebaseStatus(`Firebase save failed: ${error.message}`);
+      } finally {
+        firebaseState.busy = false;
+      }
+    }
+
+    async function connectFirebase(config, shouldUploadIfEmpty = true) {
+      firebaseState.busy = true;
+      renderFirebaseStatus("Connecting to Firebase...");
+      try {
+        const appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+        const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+        const appName = `neet-biology-planner-${config.projectId}`;
+        const app = appMod.getApps().some(item => item.name === appName)
+          ? appMod.getApp(appName)
+          : appMod.initializeApp(config, appName);
+        const firestore = firestoreMod.getFirestore(app);
+        const docRef = firestoreMod.doc(firestore, "planners", "neetBiologyGroupPlanner");
+        firebaseState = {
+          ...firebaseState,
+          enabled: true,
+          busy: false,
+          config,
+          firestore,
+          docRef,
+          api: firestoreMod
+        };
+        localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(config));
+
+        const remote = await firestoreMod.getDoc(docRef);
+        if (remote.exists()) {
+          firebaseState.applyingRemote = true;
+          applyCloudPayload(remote.data());
+          firebaseState.applyingRemote = false;
+          saveDb();
+        } else if (shouldUploadIfEmpty) {
+          await firestoreMod.setDoc(docRef, { ...cloudPayload(), updatedAt: firestoreMod.serverTimestamp() });
+        }
+
+        if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+        firebaseState.unsubscribe = firestoreMod.onSnapshot(docRef, snap => {
+          if (!snap.exists()) return;
+          firebaseState.applyingRemote = true;
+          applyCloudPayload(snap.data());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...db, currentUser }));
+          firebaseState.applyingRemote = false;
+          renderApp();
+          renderFirebaseStatus("Firebase connected. Live sync is on.");
+        }, error => {
+          renderFirebaseStatus(`Firebase sync error: ${error.message}`);
+        });
+
+        renderApp();
+        renderFirebaseStatus("Firebase connected. Live sync is on.");
+        toast("Firebase connected");
+      } catch (error) {
+        firebaseState.enabled = false;
+        firebaseState.busy = false;
+        renderFirebaseStatus(`Firebase connection failed: ${error.message}`);
+        toast("Firebase connection failed");
+      }
+    }
+
+    function disconnectFirebase() {
+      if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+      firebaseState = {
+        enabled: false,
+        busy: false,
+        applyingRemote: false,
+        config: null,
+        firestore: null,
+        docRef: null,
+        unsubscribe: null,
+        timer: 0
+      };
+      localStorage.removeItem(FIREBASE_CONFIG_KEY);
+      els.firebaseConfig.value = "";
+      renderFirebaseStatus("Firebase is not connected.");
+      toast("Using browser storage only");
+    }
+
+    function renderFirebaseStatus(message) {
+      if (!els.firebaseStatus) return;
+      els.firebaseStatus.textContent = message || (firebaseState.enabled
+        ? "Firebase connected. Live sync is on."
+        : "Firebase is not connected.");
+    }
+
+    function slug(text) {
+      return String(text).toLowerCase().trim().replace(/[^a-z0-9_]+/g, "-").replace(/(^-|-$)/g, "");
+    }
+
+    function cleanUsername(value) {
+      return String(value).toLowerCase().trim().replace(/[^a-z0-9_]/g, "");
+    }
+
+    async function hashPassword(username, password) {
+      const text = `${cleanUsername(username)}::${password}`;
+      if (window.crypto && crypto.subtle) {
+        const bytes = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `fallback-${hash >>> 0}`;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.querySelectorAll("[data-auth-mode]").forEach(button => {
+        button.classList.toggle("active", button.dataset.authMode === mode);
+      });
+      const creating = mode === "create";
+      els.authTitle.textContent = creating ? "Create account" : "Login";
+      els.authSubmit.textContent = creating ? "Create account" : "Login";
+      els.authPassword.autocomplete = creating ? "new-password" : "current-password";
+      els.authDisplayWrap.classList.toggle("hidden", !creating);
+      els.authHint.textContent = creating
+        ? "Choose a unique username. Friends will add you with this username."
+        : "Use your username and password. Older accounts without a password will be secured on first login.";
+    }
+
+    function me() { return ensureUserData(db.users[currentUser]); }
+    function viewed() { return ensureUserData(db.users[viewedUser] || me()); }
+    function canEditViewed() { return viewedUser === currentUser; }
+
+    function allTasks(user = viewed()) {
+      ensureUserData(user);
+      const chapterItems = chaptersCatalog.flatMap(chapter => checklistTypes.map(item => ({
+        id: `${chapter.id}--${item.id}`,
+        subject: chapter.subject,
+        className: chapter.className,
+        unit: chapter.unit,
+        chapterId: chapter.id,
+        chapterName: chapter.name,
+        statusType: chapter.statusType,
+        type: item.label,
+        checkType: item.id,
+        name: `${chapter.name} - ${item.label}`,
+        note: item.hint,
+        done: chapterCheckDone(user, chapter, item.id),
+        custom: false
+      })));
+      const custom = user.customTasks.map(task => ({
+        ...task,
+        subject: task.subject || "Biology",
+        className: task.className || "Extra Practice",
+        done: Boolean(user.done[task.id]),
+        custom: true
+      }));
+      return [...chapterItems, ...custom];
+    }
+
+    function progressFor(user, subject = "All") {
+      ensureUserData(user);
+      const tasks = allTasks(user).filter(task => {
+        if (subject !== "All" && task.subject !== subject) return false;
+        if (task.custom) return true;
+        const chapter = chaptersById.get(task.chapterId);
+        return !chapter || chapter.statusType !== "out";
+      });
+      const done = tasks.filter(task => task.custom ? Boolean(user.done[task.id]) : Boolean(task.done)).length;
+      return { total: tasks.length, done, pending: tasks.length - done, percent: tasks.length ? Math.round(done / tasks.length * 100) : 0 };
+    }
+
+    function filteredTasks() {
+      const user = viewed();
+      return allTasks(user).filter(task => {
+        const hay = `${task.name} ${task.unit} ${task.className} ${task.subject} ${task.type} ${task.note}`.toLowerCase();
+        const done = task.custom ? Boolean(user.done[task.id]) : Boolean(task.done);
+        return (filters.subject === "All" || task.subject === filters.subject) &&
+          (!filters.search || hay.includes(filters.search.toLowerCase())) &&
+          (filters.tab === "All" || task.className === filters.tab) &&
+          (filters.type === "all" || task.type === filters.type) &&
+          (filters.status === "all" || (filters.status === "done" && done) || (filters.status === "pending" && !done));
+      });
+    }
+
+    function renderApp() {
+      if (els.firebaseConfig && firebaseState.config && !els.firebaseConfig.value.trim()) {
+        els.firebaseConfig.value = JSON.stringify(firebaseState.config, null, 2);
+      }
+      renderFirebaseStatus();
+      if (!currentUser || !db.users[currentUser]) {
+        els.authScreen.classList.remove("hidden");
+        els.app.classList.add("hidden");
+        return;
+      }
+      els.authScreen.classList.add("hidden");
+      els.app.classList.remove("hidden");
+      viewedUser = db.users[viewedUser] ? viewedUser : currentUser;
+      renderProfile();
+      renderControls();
+      renderSubjectOverview();
+      renderPlanner();
+      renderFriends();
+      renderReminders();
+      renderCustomTasks();
+      renderChat();
+    }
+
+    function renderProfile() {
+      const user = me();
+      const stats = progressFor(user);
+      els.currentName.textContent = user.displayName;
+      els.currentUsername.textContent = `@${user.username}`;
+      els.doneCount.textContent = stats.done;
+      els.pendingCount.textContent = stats.pending;
+      els.totalCount.textContent = stats.total;
+      els.percentText.textContent = `${stats.percent}%`;
+      els.progressRing.style.background = `conic-gradient(var(--cyan) ${stats.percent * 3.6}deg, rgba(255,255,255,.08) 0deg)`;
+    }
+
+    function renderSubjectOverview() {
+      const subjects = [
+        { name: "Biology", icon: "✿", hint: "Living systems & life science" },
+        { name: "Physics", icon: "ϟ", hint: "Concepts, formulas & numericals" },
+        { name: "Chemistry", icon: "⚗", hint: "Physical, Inorganic & Organic" }
+      ];
+      els.subjectOverview.innerHTML = subjects.map(subject => {
+        const stats = progressFor(me(), subject.name);
+        return `<button class="subject-card ${filters.subject === subject.name ? "active" : ""}" data-subject="${subject.name}" type="button">
+          <div class="subject-top"><span class="subject-name">${subject.name}</span><span class="subject-icon">${subject.icon}</span></div>
+          <div class="subject-meta">${subject.hint}</div>
+          <div class="subject-percent">${stats.percent}%</div>
+          <div class="subject-meta">${stats.done} / ${stats.total} study tasks complete</div>
+          <div class="bar"><span style="width:${stats.percent}%"></span></div>
+        </button>`;
+      }).join("");
+    }
+
+    function updateTaskUnits() {
+      if (!els.taskUnit) return;
+      const subject = els.taskSubject?.value || "Biology";
+      const units = [...new Set(syllabus.filter(row => row[0] === subject).map(row => row[2]))];
+      const customUnits = (me()?.customTasks || []).filter(task => (task.subject || "Biology") === subject).map(task => task.unit);
+      const options = [...new Set([...units, ...customUnits])];
+      els.taskUnit.innerHTML = options.map(unit => `<option>${escapeHtml(unit)}</option>`).join("");
+      if (!options.length) els.taskUnit.innerHTML = `<option>Extra Practice</option>`;
+    }
+
+    function renderControls() {
+      const friendOptions = me().friends.filter(name => db.users[name]);
+      const viewOptions = [currentUser, ...friendOptions];
+      els.viewUser.innerHTML = viewOptions.map(name => `<option value="${name}">${labelUser(name)}${name === currentUser ? " (me)" : ""}</option>`).join("");
+      els.viewUser.value = viewedUser;
+
+      els.reminderTo.innerHTML = friendOptions.length
+        ? friendOptions.map(name => `<option value="${name}">${labelUser(name)}</option>`).join("")
+        : `<option value="">Add a friend first</option>`;
+      els.challengeTo.innerHTML = `<option value="">Challenge everyone</option>` + friendOptions.map(name => `<option value="${name}">${labelUser(name)}</option>`).join("");
+      if (els.taskSubject && !els.taskSubject.value) els.taskSubject.value = "Biology";
+      updateTaskUnits();
+
+      const subjects = ["All", "Biology", "Physics", "Chemistry"];
+      els.subjectTabs.innerHTML = subjects.map(subject => `<button class="tab ${filters.subject === subject ? "active" : ""}" data-subject="${subject}">${subject === "All" ? "✦ All subjects" : subject}</button>`).join("");
+      const tabs = ["All", "Class XI", "Class XII", "Class XI & XII", "Extra Practice"];
+      els.tabs.innerHTML = tabs.map(tab => `<button class="tab ${filters.tab === tab ? "active" : ""}" data-tab="${tab}">${tab === "All" ? "All classes" : tab}</button>`).join("");
+    }
+
+    function renderPlanner() {
+      const user = viewed();
+      const matches = filteredTasks();
+      const matchingChapterIds = new Set(matches.filter(task => !task.custom).map(task => task.chapterId));
+      const chapters = chaptersCatalog.filter(chapter => matchingChapterIds.has(chapter.id));
+
+      if (!chapters.length && !matches.some(task => task.custom)) {
+        els.plannerGrid.innerHTML = `<div class="empty">No chapters match these filters. Try another subject, class, status or search.</div>`;
+        return;
+      }
+
+      const groups = groupBy(chapters, chapter => `${chapter.subject}|${chapter.unit}`);
+      const groupMarkup = Object.entries(groups).map(([key, unitChapters]) => {
+        const [subject, unit] = key.split("|");
+        const classNames = [...new Set(unitChapters.map(chapter => chapter.className))].join(" & ");
+        const progressChapters = unitChapters.filter(chapter => chapter.statusType !== "out");
+        const done = progressChapters.reduce((sum, chapter) => sum + chapterProgressCount(user, chapter), 0);
+        const total = progressChapters.length * checklistTypes.length;
+        const percent = total ? Math.round(done / total * 100) : 0;
+        const archiveCount = unitChapters.length - progressChapters.length;
+        return `<article class="unit">
+          <header class="unit-head">
+            <div><h3>${escapeHtml(unit)}</h3><p>${escapeHtml(subject)} · ${escapeHtml(classNames)} · ${done}/${total} current-syllabus checklist items${archiveCount ? ` · ${archiveCount} historical topic${archiveCount === 1 ? "" : "s"}` : ""}${canEditViewed() ? "" : ` · @${escapeHtml(user.username)}`}</p><div class="bar"><span style="width:${percent}%"></span></div></div>
+            <div class="mini-progress">${percent}%</div>
+          </header>
+          <div class="chapter-grid">${unitChapters.map(chapter => renderChapter(chapter, user)).join("")}</div>
+        </article>`;
+      }).join("");
+
+      const customTasks = matches.filter(task => task.custom);
+      const customMarkup = customTasks.length ? `<article class="unit"><header class="unit-head"><div><h3>Custom goals</h3><p>Extra tasks added by you</p></div><span class="mini-progress">${customTasks.filter(task => user.done[task.id]).length}/${customTasks.length}</span></header><div class="custom-goal-list">${customTasks.map(task => renderTask(task, user)).join("")}</div></article>` : "";
+      els.plannerGrid.innerHTML = groupMarkup + customMarkup;
+    }
+
+    function renderChapter(chapter, user) {
+      const doneCount = chapterProgressCount(user, chapter);
+      const percent = Math.round(doneCount / checklistTypes.length * 100);
+      const checks = checklistTypes.map(item => {
+        const checked = chapterCheckDone(user, chapter, item.id);
+        return `<label class="chapter-check">
+          <input type="checkbox" data-chapter-check="${chapter.id}" data-progress-type="${item.id}" ${checked ? "checked" : ""} ${canEditViewed() ? "" : "disabled"} />
+          <span>${item.label}<small>${item.hint}</small></span>
+        </label>`;
+      }).join("");
+      const statusMarkup = chapter.statusType === "out"
+        ? `<em class="chapter-status out">OUTSIDE 2026 SYLLABUS</em>`
+        : chapter.statusType === "reduced" ? `<em class="chapter-status reduced">REDUCED IN 2026</em>` : "";
+      return `<div class="chapter-item">
+        <button class="chapter-trigger" type="button" data-chapter-open="${chapter.id}" aria-expanded="false">
+          <span class="chapter-trigger-main"><strong class="${chapter.statusType === "out" ? "is-out" : ""}">${escapeHtml(chapter.name)}</strong><small>${escapeHtml(chapter.className)} · Hover or click to open checklist</small>${statusMarkup}</span>
+          <span class="chapter-trigger-side"><span>${doneCount}/3</span><span>⌄</span></span>
+        </button>
+        <div class="chapter-popover" role="group" aria-label="${escapeHtml(chapter.name)} checklist">
+          <div class="chapter-popover-head"><div><strong class="${chapter.statusType === "out" ? "is-out" : ""}">${escapeHtml(chapter.name)}</strong><small>${escapeHtml(chapter.subject)} · Tick each item as you finish it.</small></div><span style="display:flex;align-items:center;gap:8px"><span class="chapter-completion">${percent}%</span><button class="chapter-popover-close" type="button" data-chapter-close="${chapter.id}" aria-label="Close checklist">✕</button></span></div>
+          <div class="chapter-checks">${checks}</div>
+        </div>
+      </div>`;
+    }
+
+    function renderTask(task, user) {
+      const done = Boolean(user.done && user.done[task.id]);
+      return `<label class="task ${done ? "done" : ""}">
+        <input type="checkbox" data-id="${task.id}" ${done ? "checked" : ""} ${canEditViewed() ? "" : "disabled"} />
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg></span>
+        <span class="task-title"><strong>${escapeHtml(task.name)}</strong><small>${escapeHtml(task.note || "")}</small></span>
+        <span class="tag">${escapeHtml(task.type || "Custom")}</span>
+      </label>`;
+    }
+
+    function renderFriends() {
+      const friends = me().friends.filter(name => db.users[name]);
+      if (!friends.length) {
+        els.friendList.innerHTML = `<div class="empty">Add a friend's unique username to compare progress.</div>`;
+        return;
+      }
+      els.friendList.innerHTML = friends.map(name => {
+        const user = db.users[name];
+        const stats = progressFor(user);
+        return `<button class="friend-card ${viewedUser === name ? "selected" : ""}" data-view="${name}" type="button">
+          <strong>${escapeHtml(user.displayName)} <span class="tag">@${escapeHtml(name)}</span></strong>
+          <small>${stats.done}/${stats.total} tasks complete - ${stats.percent}%</small>
+          <div class="bar"><span style="width:${stats.percent}%"></span></div>
+        </button>`;
+      }).join("");
+    }
+
+    function renderReminders() {
+      const reminders = (me().reminders || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (!reminders.length) {
+        els.reminderList.innerHTML = `<div class="empty">No reminders yet.</div>`;
+        return;
+      }
+      els.reminderList.innerHTML = reminders.map(reminder => `<div class="reminder-card">
+        <strong>${escapeHtml(reminder.text)}</strong>
+        <small>From @${escapeHtml(reminder.from)}${reminder.date ? ` - Due ${escapeHtml(reminder.date)}` : ""}</small>
+        <button class="btn danger" data-clear-reminder="${reminder.id}" type="button">Done</button>
+      </div>`).join("");
+    }
+
+    function renderCustomTasks() {
+      const tasks = me().customTasks || [];
+      if (!tasks.length) {
+        els.customList.innerHTML = `<div class="empty">No custom tasks yet.</div>`;
+        return;
+      }
+      els.customList.innerHTML = tasks.map(task => `<div class="friend-card">
+        <strong>${escapeHtml(task.name)}</strong>
+        <small>${escapeHtml(task.className)} - ${escapeHtml(task.unit)} - ${escapeHtml(task.type)}</small>
+        <button class="btn danger" data-delete-task="${task.id}" type="button">Delete</button>
+      </div>`).join("");
+    }
+
+    function renderChat() {
+      const messages = db.chat.slice(-80);
+      if (!messages.length) {
+        els.messages.innerHTML = `<div class="empty">No messages yet. Start the group chat or post a challenge.</div>`;
+        return;
+      }
+      els.messages.innerHTML = messages.map(msg => {
+        const target = msg.to ? ` to @${escapeHtml(msg.to)}` : "";
+        const due = msg.due ? ` - Due ${escapeHtml(msg.due)}` : "";
+        return `<div class="message ${msg.kind === "challenge" ? "challenge" : ""}">
+          <strong>${escapeHtml(labelUser(msg.from))}${target}${msg.kind === "challenge" ? " set a challenge" : ""}</strong>
+          <p>${escapeHtml(msg.text)}</p>
+          <small>${formatTime(msg.created)}${due}</small>
+        </div>`;
+      }).join("");
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function labelUser(username) {
+      const user = db.users[username];
+      return user ? `${user.displayName} (@${username})` : `@${username}`;
+    }
+
+    function groupBy(items, getKey) {
+      return items.reduce((acc, item) => {
+        const key = getKey(item);
+        acc[key] = acc[key] || [];
+        acc[key].push(item);
+        return acc;
+      }, {});
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char]));
+    }
+
+    function formatTime(ms) {
+      return new Date(ms).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function openSettings(focusTask = false) {
+      els.drawer.classList.add("open");
+      els.drawer.setAttribute("aria-hidden", "false");
+      if (focusTask) setTimeout(() => els.taskName.focus(), 120);
+      updateTaskUnits();
+    }
+
+    function openFriendModal() {
+      els.friendDrawer.classList.add("open");
+      els.friendDrawer.setAttribute("aria-hidden", "false");
+      setTimeout(() => els.friendUsername.focus(), 100);
+    }
+    function closeFriendModal() {
+      els.friendDrawer.classList.remove("open");
+      els.friendDrawer.setAttribute("aria-hidden", "true");
+    }
+    function openReminderModal() {
+      els.reminderDrawer.classList.add("open");
+      els.reminderDrawer.setAttribute("aria-hidden", "false");
+      setTimeout(() => els.reminderText.focus(), 100);
+    }
+    function closeReminderModal() {
+      els.reminderDrawer.classList.remove("open");
+      els.reminderDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    function localDateValue(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    let activeTestSubject = "Biology";
+    function renderTestChapterPicker() {
+      const subjects = ["Biology", "Physics", "Chemistry"];
+      els.testSubjectTabs.innerHTML = subjects.map(subject => `<button type="button" class="test-subject-tab ${activeTestSubject === subject ? "active" : ""}" data-test-subject="${subject}">${subject}</button>`).join("");
+      const subjectChapters = chaptersCatalog.filter(chapter => chapter.subject === activeTestSubject && chapter.statusType !== "out");
+      const categories = groupBy(subjectChapters, chapter => chapter.unit);
+      els.testChapterPickerBody.innerHTML = Object.entries(categories).map(([category, chapters]) => `
+        <section class="test-category-group"><div class="test-category-title">${escapeHtml(category)} <span>${chapters.length} chapters</span></div>
+        <div class="test-chapter-options">${chapters.map(chapter => `<label class="test-chapter-option"><input type="checkbox" name="testChapter" value="${chapter.id}" ${selectedTestChapters.has(chapter.id) ? "checked" : ""}/><span>${escapeHtml(chapter.name)}${chapter.statusType === "reduced" ? `<small class="test-status reduced">Reduced in 2026 listing</small>` : ""}</span></label>`).join("")}</div></section>`).join("") || `<div class="empty">No current-syllabus chapters in this section.</div>`;
+      updateTestSelectedCount();
+    }
+
+    const selectedTestChapters = new Set();
+    function openTestChapterModal() {
+      renderTestChapterPicker();
+      els.testChapterModal.classList.add("open");
+      els.testChapterModal.setAttribute("aria-hidden", "false");
+    }
+    function closeTestChapterModal() {
+      els.testChapterModal.classList.remove("open");
+      els.testChapterModal.setAttribute("aria-hidden", "true");
+    }
+
+    function updateTestSelectedCount() {
+      const count = selectedTestChapters.size;
+      const label = `${count} selected`;
+      els.testSelectedCount.textContent = label;
+      els.testPickerCount.textContent = label;
+      const names = [...selectedTestChapters].map(id => chaptersById.get(id)?.name).filter(Boolean);
+      els.testChapterPreview.textContent = names.length ? names.slice(0, 3).join(" · ") + (names.length > 3 ? ` · +${names.length - 3} more` : "") : "Open subject-wise chapter selector";
+    }
+
+    function renderTests() {
+      const tests = (me().tests || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
+      if (!tests.length) {
+        els.testHistorySummary.textContent = "Your saved test results will appear here.";
+        els.testList.innerHTML = `<div class="empty">No tests added yet. Add your first test above.</div>`;
+        return;
+      }
+      const avg = tests.reduce((sum, test) => sum + (Number(test.marks) / Math.max(1, Number(test.total))), 0) / tests.length * 100;
+      els.testHistorySummary.textContent = `${tests.length} test${tests.length === 1 ? "" : "s"} saved · Average ${avg.toFixed(1)}%`;
+      const chapterNames = new Map(chaptersCatalog.map(chapter => [chapter.id, chapter.name]));
+      els.testList.innerHTML = tests.map(test => {
+        const percent = Math.max(0, Math.min(100, Number(test.marks) / Math.max(1, Number(test.total)) * 100));
+        const chapters = (test.chapters || []).map(id => chapterNames.get(id)).filter(Boolean);
+        const preview = chapters.length ? chapters.slice(0, 4).join(" · ") + (chapters.length > 4 ? ` · +${chapters.length - 4} more` : "") : "No chapters recorded";
+        return `<article class="test-card"><div class="test-card-top"><div><strong>${escapeHtml(test.name)}</strong><small>${escapeHtml(test.date)} · ${chapters.length} chapter${chapters.length === 1 ? "" : "s"}</small></div><div class="test-score">${escapeHtml(test.marks)}/${escapeHtml(test.total)}</div></div><div class="bar"><span style="width:${percent}%"></span></div><small>${percent.toFixed(1)}% · ${escapeHtml(preview)}</small><button class="btn danger" type="button" data-delete-test="${test.id}">Delete result</button></article>`;
+      }).join("");
+    }
+
+    function openTestDrawer() {
+      closeAppMenu();
+      renderTestChapterPicker();
+      renderTests();
+      els.testDate.value = localDateValue();
+      els.testDrawer.classList.add("open");
+      els.testDrawer.setAttribute("aria-hidden", "false");
+      setTimeout(() => els.testName.focus(), 80);
+    }
+
+    function closeTestDrawer() {
+      els.testDrawer.classList.remove("open");
+      els.testDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    function closeAppMenu() {
+      els.appMenu.classList.add("hidden");
+      els.menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleAppMenu() {
+      const opening = els.appMenu.classList.contains("hidden");
+      els.appMenu.classList.toggle("hidden", !opening);
+      els.menuToggle.setAttribute("aria-expanded", String(opening));
+    }
+
+    function closeSettings() {
+      els.drawer.classList.remove("open");
+      els.drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function openChat() {
+      els.chatShell.classList.add("open");
+      els.chatShell.setAttribute("aria-hidden", "false");
+      renderChat();
+      setTimeout(() => els.chatText.focus(), 50);
+    }
+
+    function closeChat() {
+      els.chatShell.classList.remove("open");
+      els.chatShell.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-auth-mode]").forEach(button => {
+      button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+    });
+
+    els.authForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const username = cleanUsername(els.authUsername.value);
+      const displayName = els.authDisplay.value.trim() || username;
+      const password = els.authPassword.value;
+      if (username.length < 3) return toast("Username needs at least 3 letters or numbers");
+      if (password.length < 4) return toast("Password needs at least 4 characters");
+
+      const existing = db.users[username];
+      const passwordHash = await hashPassword(username, password);
+
+      if (authMode === "create") {
+        if (existing) return toast("That username already exists");
+        db.users[username] = createUser(username, displayName, {}, [], passwordHash);
+        db.chat.push({ id: crypto.randomUUID(), kind: "message", from: username, text: `${displayName} joined the planner.`, created: Date.now() });
+      } else {
+        if (!existing) return toast("No account found. Switch to Create account.");
+        if (existing.passwordHash && existing.passwordHash !== passwordHash) return toast("Incorrect password");
+        if (!existing.passwordHash) {
+          existing.passwordHash = passwordHash;
+          toast("Password added to this account");
+        }
+      }
+
+      currentUser = username;
+      viewedUser = username;
+      els.authPassword.value = "";
+      saveDb();
+      renderApp();
+      toast(`Logged in as @${username}`);
+    });
+
+    els.logoutBtn.addEventListener("click", () => {
+      currentUser = "";
+      saveDb();
+      renderApp();
+    });
+
+    function positionChapterPopover(item) {
+      if (!item) return;
+      const trigger = item.querySelector(".chapter-trigger");
+      const popover = item.querySelector(".chapter-popover");
+      if (!trigger || !popover) return;
+      const rect = trigger.getBoundingClientRect();
+      const mobile = window.matchMedia("(max-width:720px)").matches;
+      if (mobile) {
+        item.style.setProperty("--chapter-popover-left", "12px");
+        return;
+      }
+      const gap = 12;
+      const panelWidth = Math.min(340, window.innerWidth - 24);
+      const maxPanelHeight = Math.min(window.innerHeight * 0.68, 480);
+      const panelHeight = Math.min(Math.max(popover.scrollHeight, 180), maxPanelHeight);
+      const rightRoom = window.innerWidth - rect.right - 12;
+      const leftRoom = rect.left - 12;
+      let left;
+      if (rightRoom >= panelWidth + gap) left = rect.right + gap;
+      else if (leftRoom >= panelWidth + gap) left = rect.left - panelWidth - gap;
+      else left = Math.max(12, Math.min(rect.right + gap, window.innerWidth - panelWidth - 12));
+      const top = Math.max(12, Math.min(rect.top, window.innerHeight - panelHeight - 12));
+      item.style.setProperty("--chapter-popover-left", `${left}px`);
+      item.style.setProperty("--chapter-popover-top", `${top}px`);
+    }
+
+    function closeChapterPopover(item) {
+      if (!item) return;
+      item.classList.remove("open");
+      item.classList.add("dismissed");
+      item.querySelector(".chapter-trigger")?.setAttribute("aria-expanded", "false");
+    }
+
+    function openChapterPopover(item) {
+      if (!item) return;
+      els.plannerGrid.querySelectorAll(".chapter-item.open").forEach(openItem => {
+        if (openItem !== item) closeChapterPopover(openItem);
+      });
+      item.classList.remove("dismissed");
+      item.classList.add("open");
+      item.querySelector(".chapter-trigger")?.setAttribute("aria-expanded", "true");
+      positionChapterPopover(item);
+    }
+
+    els.plannerGrid.addEventListener("pointerover", event => {
+      if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+      const trigger = event.target.closest("[data-chapter-open]");
+      if (!trigger || trigger.contains(event.relatedTarget)) return;
+      openChapterPopover(trigger.closest(".chapter-item"));
+    });
+
+    els.plannerGrid.addEventListener("focusin", event => {
+      const trigger = event.target.closest("[data-chapter-open]");
+      if (trigger) openChapterPopover(trigger.closest(".chapter-item"));
+    });
+
+    els.plannerGrid.addEventListener("click", event => {
+      const trigger = event.target.closest("[data-chapter-open]");
+      if (!trigger) return;
+      openChapterPopover(trigger.closest(".chapter-item"));
+    });
+
+    window.addEventListener("resize", () => {
+      els.plannerGrid.querySelectorAll(".chapter-item.open").forEach(positionChapterPopover);
+    });
+    window.addEventListener("scroll", () => {
+      els.plannerGrid.querySelectorAll(".chapter-item.open").forEach(positionChapterPopover);
+    }, true);
+
+    els.plannerGrid.addEventListener("click", event => {
+      const close = event.target.closest("[data-chapter-close]");
+      if (!close) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeChapterPopover(close.closest(".chapter-item"));
+    });
+
+    document.addEventListener("pointerdown", event => {
+      document.querySelectorAll(".chapter-item.open").forEach(openItem => {
+        if (!openItem.contains(event.target)) closeChapterPopover(openItem);
+      });
+    });
+
+    els.plannerGrid.addEventListener("change", event => {
+      const chapterCheck = event.target.closest("[data-chapter-check]");
+      if (chapterCheck) {
+        if (!canEditViewed()) return;
+        const chapterId = chapterCheck.dataset.chapterCheck;
+        const typeId = chapterCheck.dataset.progressType;
+        me().chapterProgress[chapterId] = me().chapterProgress[chapterId] || {};
+        me().chapterProgress[chapterId][typeId] = chapterCheck.checked;
+        saveDb();
+        const chapter = chaptersById.get(chapterId);
+        const item = chapterCheck.closest(".chapter-item");
+        const count = chapter ? chapterProgressCount(me(), chapter) : 0;
+        const percent = Math.round(count / checklistTypes.length * 100);
+        item?.querySelector(".chapter-trigger-side span:first-child")?.replaceChildren(document.createTextNode(`${count}/3`));
+        item?.querySelector(".chapter-completion")?.replaceChildren(document.createTextNode(`${percent}%`));
+        const unit = item?.closest(".unit");
+        if (unit) {
+          const current = [...unit.querySelectorAll(".chapter-item")].filter(ch => !ch.querySelector(".chapter-status.out"));
+          const done = current.reduce((sum, ch) => sum + Number(ch.querySelector(".chapter-trigger-side span")?.textContent?.split("/")[0] || 0), 0);
+          const total = current.length * 3;
+          const pct = total ? Math.round(done / total * 100) : 0;
+          unit.querySelector(".unit-head .mini-progress")?.replaceChildren(document.createTextNode(`${pct}%`));
+          const bar = unit.querySelector(".unit-head .bar span"); if (bar) bar.style.width = `${pct}%`;
+        }
+        renderProfile(); renderSubjectOverview();
+        return;
+      }
+      const id = event.target.dataset.id;
+      if (!id || !canEditViewed()) return;
+      me().done[id] = event.target.checked;
+      saveDb();
+      renderApp();
+    });
+
+    els.tabs.addEventListener("click", event => {
+      const button = event.target.closest("[data-tab]");
+      if (!button) return;
+      filters.tab = button.dataset.tab;
+      renderApp();
+    });
+
+    els.subjectTabs.addEventListener("click", event => {
+      const button = event.target.closest("[data-subject]");
+      if (!button) return;
+      filters.subject = button.dataset.subject;
+      renderApp();
+    });
+    els.subjectOverview.addEventListener("click", event => {
+      const button = event.target.closest("[data-subject]");
+      if (!button) return;
+      filters.subject = button.dataset.subject;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.searchBox.addEventListener("input", event => { filters.search = event.target.value.trim(); renderPlanner(); });
+    els.statusFilter.addEventListener("change", event => { filters.status = event.target.value; renderPlanner(); });
+    els.typeFilter.addEventListener("change", event => { filters.type = event.target.value; renderPlanner(); });
+    els.viewUser.addEventListener("change", event => { viewedUser = event.target.value; renderApp(); });
+
+    els.friendForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const username = cleanUsername(els.friendUsername.value);
+      if (!username || username === currentUser) return toast("Enter a different username");
+      if (!db.users[username]) return toast("No account found with that username");
+      if (!me().friends.includes(username)) me().friends.push(username);
+      if (!db.users[username].friends.includes(currentUser)) db.users[username].friends.push(currentUser);
+      els.friendUsername.value = "";
+      saveDb();
+      renderApp();
+      closeFriendModal();
+      toast(`Added @${username}`);
+    });
+
+    els.friendList.addEventListener("click", event => {
+      const card = event.target.closest("[data-view]");
+      if (!card) return;
+      viewedUser = card.dataset.view;
+      renderApp();
+    });
+
+    els.reminderForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const to = els.reminderTo.value;
+      const text = els.reminderText.value.trim();
+      if (!to || !db.users[to]) return toast("Add a friend first");
+      if (!text) return toast("Write a reminder");
+      db.users[to].reminders.push({ id: crypto.randomUUID(), from: currentUser, text, date: els.reminderDate.value, created: Date.now() });
+      els.reminderText.value = "";
+      els.reminderDate.value = "";
+      saveDb();
+      renderApp();
+      closeReminderModal();
+      toast(`Reminder sent to @${to}`);
+    });
+
+    els.reminderList.addEventListener("click", event => {
+      const button = event.target.closest("[data-clear-reminder]");
+      if (!button) return;
+      me().reminders = me().reminders.filter(item => item.id !== button.dataset.clearReminder);
+      saveDb();
+      renderApp();
+    });
+
+    els.menuToggle.addEventListener("click", toggleAppMenu);
+    els.openTestsBtn.addEventListener("click", openTestDrawer);
+    els.settingsBtn.addEventListener("click", () => { closeAppMenu(); openSettings(false); });
+    els.closeTests.addEventListener("click", closeTestDrawer);
+    els.testBackdrop.addEventListener("click", closeTestDrawer);
+    els.openTestChapterPicker.addEventListener("click", openTestChapterModal);
+    els.closeTestChapterPicker.addEventListener("click", closeTestChapterModal);
+    els.doneTestChapterPicker.addEventListener("click", closeTestChapterModal);
+    els.testChapterModal.addEventListener("click", event => { if (event.target === els.testChapterModal) closeTestChapterModal(); });
+    els.testSubjectTabs.addEventListener("click", event => { const button = event.target.closest("[data-test-subject]"); if (!button) return; activeTestSubject = button.dataset.testSubject; renderTestChapterPicker(); });
+    els.testChapterPickerBody.addEventListener("change", event => { const input = event.target.closest('input[name="testChapter"]'); if (!input) return; if (input.checked) selectedTestChapters.add(input.value); else selectedTestChapters.delete(input.value); updateTestSelectedCount(); });
+    els.testChapterSelection.addEventListener("click", event => {
+      const button = event.target.closest("[data-test-select-group]");
+      if (!button) return;
+      const subject = button.dataset.testSelectGroup;
+      const checks = [...els.testChapterSelection.querySelectorAll('input[name="testChapter"]')].filter(input => chaptersCatalog.find(chapter => chapter.id === input.value)?.subject === subject);
+      const shouldSelect = checks.some(input => !input.checked);
+      checks.forEach(input => { input.checked = shouldSelect; });
+      button.textContent = shouldSelect ? "Clear selection" : "Select all";
+      updateTestSelectedCount();
+    });
+
+    els.testForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = els.testName.value.trim();
+      const date = els.testDate.value;
+      const marks = Number(els.testMarks.value);
+      const total = Number(els.testTotal.value);
+      const chapters = [...selectedTestChapters];
+      if (!name || !date) return toast("Enter the test name and date");
+      if (!chapters.length) return toast("Choose at least one chapter covered in the test");
+      if (!Number.isFinite(marks) || !Number.isFinite(total) || total <= 0 || marks < 0 || marks > total) return toast("Check the marks and total marks");
+      me().tests.push({ id: crypto.randomUUID(), name, date, marks, total, chapters, created: Date.now() });
+      saveDb();
+      els.testName.value = "";
+      els.testMarks.value = "";
+      els.testTotal.value = "720";
+      selectedTestChapters.clear(); updateTestSelectedCount();
+      updateTestSelectedCount();
+      renderTests();
+      toast("Test result saved");
+    });
+
+    els.testList.addEventListener("click", event => {
+      const button = event.target.closest("[data-delete-test]");
+      if (!button) return;
+      me().tests = me().tests.filter(test => test.id !== button.dataset.deleteTest);
+      saveDb();
+      renderTests();
+      toast("Test result deleted");
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".app-menu-wrap")) closeAppMenu();
+    });
+
+
+    els.addTaskTop.addEventListener("click", () => openSettings(true));
+    els.closeSettings.addEventListener("click", closeSettings);
+    els.closeBackdrop.addEventListener("click", closeSettings);
+    els.friendsBtn.addEventListener("click", openFriendModal);
+    els.addFriendBtn.addEventListener("click", openFriendModal);
+    els.closeFriends.addEventListener("click", closeFriendModal);
+    els.friendBackdrop.addEventListener("click", closeFriendModal);
+    els.reminderBtn.addEventListener("click", openReminderModal);
+    els.newReminderBtn.addEventListener("click", openReminderModal);
+    els.closeReminder.addEventListener("click", closeReminderModal);
+    els.reminderBackdrop.addEventListener("click", closeReminderModal);
+    els.taskSubject.addEventListener("change", updateTaskUnits);
+
+    els.taskForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = els.taskName.value.trim();
+      if (!name) return;
+      me().customTasks.push({
+        id: `custom-${Date.now()}-${slug(name)}`,
+        name,
+        subject: els.taskSubject.value,
+        className: els.taskClass.value,
+        unit: els.taskUnit.value,
+        type: els.taskType.value,
+        note: els.taskNote.value.trim() || "Added by you",
+        custom: true
+      });
+      els.taskName.value = "";
+      els.taskNote.value = "";
+      saveDb();
+      renderApp();
+      closeSettings();
+      toast("Custom task saved");
+    });
+
+    els.customList.addEventListener("click", event => {
+      const button = event.target.closest("[data-delete-task]");
+      if (!button) return;
+      const id = button.dataset.deleteTask;
+      me().customTasks = me().customTasks.filter(task => task.id !== id);
+      delete me().done[id];
+      saveDb();
+      renderApp();
+      toast("Custom task deleted");
+    });
+
+    els.chatBtn.addEventListener("click", openChat);
+    els.closeChat.addEventListener("click", closeChat);
+    els.chatBackdrop.addEventListener("click", closeChat);
+
+    els.chatForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = els.chatText.value.trim();
+      if (!text) return;
+      db.chat.push({ id: crypto.randomUUID(), kind: "message", from: currentUser, text, created: Date.now() });
+      els.chatText.value = "";
+      saveDb();
+      renderChat();
+    });
+
+    els.challengeBtn.addEventListener("click", () => {
+      const text = els.chatText.value.trim();
+      if (!text) return toast("Write a challenge first");
+      db.chat.push({ id: crypto.randomUUID(), kind: "challenge", from: currentUser, to: els.challengeTo.value, due: els.challengeDue.value, text, created: Date.now() });
+      if (els.challengeTo.value && db.users[els.challengeTo.value]) {
+        db.users[els.challengeTo.value].reminders.push({ id: crypto.randomUUID(), from: currentUser, text: `Challenge: ${text}`, date: els.challengeDue.value, created: Date.now() });
+      }
+      els.chatText.value = "";
+      els.challengeDue.value = "";
+      saveDb();
+      renderApp();
+      openChat();
+      toast("Challenge posted");
+    });
+
+    els.exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "papais-neet-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast("Backup downloaded");
+    });
+
+    els.connectFirebaseBtn.addEventListener("click", async () => {
+      try {
+        const config = parseFirebaseConfig();
+        await connectFirebase(config);
+      } catch (error) {
+        renderFirebaseStatus(error.message);
+        toast("Check Firebase config");
+      }
+    });
+
+    els.syncFirebaseBtn.addEventListener("click", async () => {
+      if (!firebaseState.enabled) {
+        try {
+          const config = parseFirebaseConfig();
+          await connectFirebase(config);
+        } catch (error) {
+          renderFirebaseStatus(error.message);
+          toast("Check Firebase config");
+        }
+        return;
+      }
+      await pushCloud();
+      toast("Synced with Firebase");
+    });
+
+    els.disconnectFirebaseBtn.addEventListener("click", disconnectFirebase);
+
+    els.importFile.addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported.users || !imported.chat) throw new Error("Invalid backup");
+          db = imported;
+          currentUser = db.currentUser || Object.keys(db.users)[0] || "";
+          viewedUser = currentUser;
+          saveDb();
+          renderApp();
+          toast("Backup restored");
+        } catch {
+          toast("Could not restore that file");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      if (!confirm("Reset all accounts, chat, reminders, friends, and progress saved in this browser?")) return;
+      db = { currentUser: "", users: {}, chat: [] };
+      currentUser = "";
+      viewedUser = "";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderApp();
+      closeSettings();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeSettings();
+        closeChat();
+        closeTestChapterModal();
+        closeTestDrawer();
+        closeAppMenu();
+        closeFriendModal();
+        closeReminderModal();
+      }
+    });
+
+    const cursorGlow = $("cursorGlow");
+    if (cursorGlow && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.addEventListener("pointermove", event => {
+        cursorGlow.style.left = `${event.clientX}px`;
+        cursorGlow.style.top = `${event.clientY}px`;
+      }, { passive: true });
+    }
+
+    setAuthMode("login");
+    renderApp();
+    if (firebaseState.config) {
+      connectFirebase(firebaseState.config, false);
+    }
+  </script>
+</body>
+</html>
