@@ -562,12 +562,12 @@
         <div class="custom-list" id="customList"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" style="display:none!important" aria-hidden="true">
         <h2>Firebase sync</h2>
         <div class="form-grid">
-          <label class="field">
+          <label class="field" id="firebaseConfigField" style="display:none!important" aria-hidden="true">
             <span>Firebase config</span>
-            <textarea id="firebaseConfig" spellcheck="false" placeholder='Paste config JSON: {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+            <textarea id="firebaseConfig" spellcheck="false" tabindex="-1" autocomplete="off" placeholder='Firebase web app configuration'></textarea>
           </label>
           <div class="two">
             <button class="btn primary" id="connectFirebaseBtn" type="button">Connect Firebase</button>
@@ -578,7 +578,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" style="display:none!important" aria-hidden="true">
         <h2>Data</h2>
         <div class="form-grid">
           <button class="btn" id="exportBtn" type="button">Download backup</button>
