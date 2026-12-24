@@ -301,7 +301,7 @@
         </label>
         <label class="field">
           <span>Password</span>
-          <input id="authPassword" required minlength="4" maxlength="64" type="password" autocomplete="current-password" placeholder="At least 4 characters" />
+          <input id="authPassword" required minlength="6" maxlength="64" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
         </label>
         <label class="field hidden" id="authDisplayWrap">
           <span>Display name</span>
@@ -624,14 +624,15 @@
     const FIREBASE_CONFIG_KEY = "neetBioGroupPlanner.firebaseConfig";
     const SESSION_USER_KEY = "neetBioGroupPlanner.currentSessionUser";
     const oldKey = "neetBioSuccessPlanner.v1";
+    // Papai's NEET Firebase project. This is a public web-app config, not a private key.
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBTdCQMehaLtOexCslrx1NA9A2BcMzke98",
-      authDomain: "neet2027-99fd6.firebaseapp.com",
-      projectId: "neet2027-99fd6",
-      storageBucket: "neet2027-99fd6.firebasestorage.app",
-      messagingSenderId: "1081606765801",
-      appId: "1:1081606765801:web:9d94217ba2f501129b8478",
-      measurementId: "G-YN8QVR5F1J"
+      apiKey: "AIzaSyCg_VRy7XJ_DsL9fSyPxdEOm2D5VqF8oiI",
+      authDomain: "papai-s-neet.firebaseapp.com",
+      projectId: "papai-s-neet",
+      storageBucket: "papai-s-neet.firebasestorage.app",
+      messagingSenderId: "350946513617",
+      appId: "1:350946513617:web:59b9d15c7051233b69ebf0",
+      measurementId: "G-HB4C6MVJ44"
     };
 
     // Original catalogue retained only as a migration map so progress from the previous
@@ -820,10 +821,19 @@
       busy: false,
       applyingRemote: false,
       config: loadFirebaseConfig(),
+      app: null,
+      auth: null,
+      authApi: null,
+      authUser: null,
       firestore: null,
       docRef: null,
+      api: null,
       unsubscribe: null,
-      timer: 0
+      timer: 0,
+      connectedUid: "",
+      connectingUid: "",
+      connectPromise: null,
+      authObserverAttached: false
     };
 
     const $ = id => document.getElementById(id);
@@ -861,8 +871,13 @@
 
     function loadFirebaseConfig() {
       try {
-        return JSON.parse(localStorage.getItem(FIREBASE_CONFIG_KEY) || "null") || DEFAULT_FIREBASE_CONFIG;
+        const saved = JSON.parse(localStorage.getItem(FIREBASE_CONFIG_KEY) || "null");
+        // Do not keep using a previously configured friend's/older project.
+        if (saved && saved.projectId === DEFAULT_FIREBASE_CONFIG.projectId) return saved;
+        localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(DEFAULT_FIREBASE_CONFIG));
+        return DEFAULT_FIREBASE_CONFIG;
       } catch {
+        try { localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(DEFAULT_FIREBASE_CONFIG)); } catch {}
         return DEFAULT_FIREBASE_CONFIG;
       }
     }
@@ -928,14 +943,18 @@
     }
 
     function cloudPayload() {
-      return {
-        users: db.users || {},
-        chat: db.chat || []
-      };
+      // Firebase Authentication handles passwords. Never copy the app's legacy password hashes to Firestore.
+      const safeUsers = {};
+      for (const [username, user] of Object.entries(db.users || {})) {
+        if (!user || typeof user !== "object") continue;
+        const { passwordHash, ...safeUser } = user;
+        safeUsers[username] = safeUser;
+      }
+      return { users: safeUsers, chat: Array.isArray(db.chat) ? db.chat : [] };
     }
 
     function applyCloudPayload(payload) {
-      if (!payload || !payload.users || !payload.chat) return;
+      if (!payload || !payload.users || !Array.isArray(payload.chat)) return;
       db.users = payload.users;
       db.chat = payload.chat;
       db.currentUser = currentUser;
@@ -962,16 +981,17 @@
     }
 
     async function pushCloud() {
-      if (!firebaseState.docRef) return;
+      if (!firebaseState.docRef || !firebaseState.authUser || !firebaseState.api) return;
       firebaseState.busy = true;
-      renderFirebaseStatus("Saving to Firebase...");
+      renderFirebaseStatus("Saving to your Firebase database...");
       try {
         const { setDoc, serverTimestamp } = firebaseState.api;
         await setDoc(firebaseState.docRef, {
           ...cloudPayload(),
+          ownerUid: firebaseState.authUser.uid,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        renderFirebaseStatus("Firebase connected. Latest changes saved.");
+        renderFirebaseStatus("Firebase connected. Your progress is saved.");
       } catch (error) {
         renderFirebaseStatus(`Firebase save failed: ${error.message}`);
       } finally {
@@ -979,79 +999,172 @@
       }
     }
 
-    async function connectFirebase(config, shouldUploadIfEmpty = true) {
-      firebaseState.busy = true;
-      renderFirebaseStatus("Connecting to Firebase...");
-      try {
-        const appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
-        const firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
-        const appName = `neet-biology-planner-${config.projectId}`;
-        const app = appMod.getApps().some(item => item.name === appName)
-          ? appMod.getApp(appName)
-          : appMod.initializeApp(config, appName);
-        const firestore = firestoreMod.getFirestore(app);
-        const docRef = firestoreMod.doc(firestore, "planners", "neetBiologyGroupPlanner");
-        firebaseState = {
-          ...firebaseState,
-          enabled: true,
-          busy: false,
-          config,
-          firestore,
-          docRef,
-          api: firestoreMod
-        };
-        localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(config));
-
-        const remote = await firestoreMod.getDoc(docRef);
-        if (remote.exists()) {
-          firebaseState.applyingRemote = true;
-          applyCloudPayload(remote.data());
-          firebaseState.applyingRemote = false;
-          saveDb();
-        } else if (shouldUploadIfEmpty) {
-          await firestoreMod.setDoc(docRef, { ...cloudPayload(), updatedAt: firestoreMod.serverTimestamp() });
-        }
-
-        if (firebaseState.unsubscribe) firebaseState.unsubscribe();
-        firebaseState.unsubscribe = firestoreMod.onSnapshot(docRef, snap => {
-          if (!snap.exists()) return;
-          firebaseState.applyingRemote = true;
-          applyCloudPayload(snap.data());
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...db, currentUser }));
-          firebaseState.applyingRemote = false;
-          renderApp();
-          renderFirebaseStatus("Firebase connected. Live sync is on.");
-        }, error => {
-          renderFirebaseStatus(`Firebase sync error: ${error.message}`);
-        });
-
-        renderApp();
-        renderFirebaseStatus("Firebase connected. Live sync is on.");
-        toast("Firebase connected");
-      } catch (error) {
-        firebaseState.enabled = false;
-        firebaseState.busy = false;
-        renderFirebaseStatus(`Firebase connection failed: ${error.message}`);
-        toast("Firebase connection failed");
-      }
+    function firebaseEmailForUsername(username) {
+      // A private, deterministic sign-in alias keeps the existing username-only login UI.
+      // It is not an inbox and is never displayed to the user.
+      return `${cleanUsername(username)}@papai-s-neet.firebaseapp.com`;
     }
 
-    function disconnectFirebase() {
-      if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+    async function prepareFirebase(config = firebaseState.config || DEFAULT_FIREBASE_CONFIG) {
+      const [appMod, authMod, firestoreMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+      ]);
+      const appName = `papais-neet-${config.projectId}`;
+      const app = appMod.getApps().some(item => item.name === appName)
+        ? appMod.getApp(appName)
+        : appMod.initializeApp(config, appName);
+      const auth = authMod.getAuth(app);
+      const firestore = firestoreMod.getFirestore(app);
       firebaseState = {
-        enabled: false,
-        busy: false,
-        applyingRemote: false,
-        config: null,
-        firestore: null,
-        docRef: null,
-        unsubscribe: null,
-        timer: 0
+        ...firebaseState,
+        config,
+        app,
+        auth,
+        authApi: authMod,
+        firestore,
+        api: firestoreMod
       };
-      localStorage.removeItem(FIREBASE_CONFIG_KEY);
-      els.firebaseConfig.value = "";
-      renderFirebaseStatus("Firebase is not connected.");
-      toast("Using browser storage only");
+      localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(config));
+
+      if (!firebaseState.authObserverAttached) {
+        firebaseState.authObserverAttached = true;
+        authMod.onAuthStateChanged(auth, user => {
+          firebaseState.authUser = user;
+          if (!user) {
+            if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+            firebaseState.enabled = false;
+            firebaseState.docRef = null;
+            firebaseState.connectedUid = "";
+            renderFirebaseStatus("Log in to sync your progress with Firebase.");
+            return;
+          }
+          if (currentUser) {
+            connectFirestoreForUser(user, true).catch(error => {
+              renderFirebaseStatus(`Firebase connection failed: ${error.message}`);
+            });
+          }
+        });
+      }
+      return { app, auth, authApi: authMod, firestore, firestoreApi: firestoreMod };
+    }
+
+    async function connectFirestoreForUser(authUser, shouldUploadIfEmpty = true) {
+      if (!authUser || !firebaseState.firestore || !firebaseState.api) return;
+      if (firebaseState.connectedUid === authUser.uid && firebaseState.docRef) return;
+      if (firebaseState.connectingUid === authUser.uid && firebaseState.connectPromise) {
+        return firebaseState.connectPromise;
+      }
+
+      const connectTask = (async () => {
+        firebaseState.busy = true;
+        firebaseState.connectingUid = authUser.uid;
+        renderFirebaseStatus("Connecting to your private planner data...");
+        const { doc, getDoc, setDoc, onSnapshot, serverTimestamp } = firebaseState.api;
+        const docRef = doc(firebaseState.firestore, "planners", authUser.uid);
+        const localBeforeConnect = JSON.parse(JSON.stringify(db));
+        firebaseState.authUser = authUser;
+        firebaseState.docRef = docRef;
+        try {
+          const remote = await getDoc(docRef);
+          if (remote.exists()) {
+            const remoteData = remote.data();
+            const remoteUsers = remoteData.users && typeof remoteData.users === "object" ? remoteData.users : {};
+            const localUsers = localBeforeConnect.users || {};
+            // Preserve this browser's account/progress during the first migration, while retaining remote-only data.
+            const mergedUsers = { ...localUsers, ...remoteUsers };
+            const remoteChat = Array.isArray(remoteData.chat) ? remoteData.chat : [];
+            const localChat = Array.isArray(localBeforeConnect.chat) ? localBeforeConnect.chat : [];
+            const chatById = new Map();
+            [...localChat, ...remoteChat].forEach(item => chatById.set(item.id || JSON.stringify(item), item));
+            applyCloudPayload({ users: mergedUsers, chat: [...chatById.values()] });
+            if (currentUser && !db.users[currentUser]) {
+              throw new Error("This username has no planner data in your Firebase account. Use Create account only if this is a new planner.");
+            }
+            // Keep imported local data and remote data aligned after a migration/merge.
+            await setDoc(docRef, {
+              ...cloudPayload(), ownerUid: authUser.uid, updatedAt: serverTimestamp()
+            }, { merge: true });
+          } else if (shouldUploadIfEmpty) {
+            await setDoc(docRef, {
+              ...cloudPayload(), ownerUid: authUser.uid, updatedAt: serverTimestamp()
+            });
+          }
+
+          if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+          firebaseState.unsubscribe = onSnapshot(docRef, snap => {
+            if (!snap.exists()) return;
+            firebaseState.applyingRemote = true;
+            applyCloudPayload(snap.data());
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...db, currentUser }));
+            firebaseState.applyingRemote = false;
+            renderApp();
+            renderFirebaseStatus("Firebase connected. Your progress is syncing live.");
+          }, error => {
+            renderFirebaseStatus(`Firebase sync error: ${error.message}`);
+          });
+
+          firebaseState.enabled = true;
+          firebaseState.connectedUid = authUser.uid;
+          renderApp();
+          renderFirebaseStatus("Firebase connected. Your progress is saved to your database.");
+        } finally {
+          firebaseState.busy = false;
+          firebaseState.connectingUid = "";
+          firebaseState.connectPromise = null;
+        }
+      })();
+      firebaseState.connectPromise = connectTask;
+      return connectTask;
+    }
+
+    async function authenticateAppUser(username, password, mode, existing, passwordHash) {
+      const config = firebaseState.config || DEFAULT_FIREBASE_CONFIG;
+      const { auth, authApi } = await prepareFirebase(config);
+      const email = firebaseEmailForUsername(username);
+      if (mode === "create") {
+        const credential = await authApi.createUserWithEmailAndPassword(auth, email, password);
+        return credential.user;
+      }
+
+      // For a locally verified legacy account, try creating its Firebase identity first.
+      // This avoids a guaranteed failed sign-in request during first-time migration.
+      const localPasswordMatches = Boolean(existing && existing.passwordHash && existing.passwordHash === passwordHash);
+      if (localPasswordMatches) {
+        try {
+          const credential = await authApi.createUserWithEmailAndPassword(auth, email, password);
+          return credential.user;
+        } catch (createError) {
+          if (createError.code !== "auth/email-already-in-use") throw createError;
+          // It was already migrated: verify the same credentials with Firebase.
+        }
+      }
+
+      const credential = await authApi.signInWithEmailAndPassword(auth, email, password);
+      return credential.user;
+    }
+
+    async function connectFirebase(config) {
+      if (!firebaseState.authUser) {
+        renderFirebaseStatus("Log in through Papai's NEET first to connect Firebase.");
+        return;
+      }
+      await prepareFirebase(config);
+      await connectFirestoreForUser(firebaseState.authUser, true);
+    }
+
+    async function disconnectFirebase() {
+      if (firebaseState.unsubscribe) firebaseState.unsubscribe();
+      firebaseState.unsubscribe = null;
+      firebaseState.enabled = false;
+      firebaseState.docRef = null;
+      firebaseState.connectedUid = "";
+      if (firebaseState.auth && firebaseState.authApi) {
+        try { await firebaseState.authApi.signOut(firebaseState.auth); } catch {}
+      }
+      renderFirebaseStatus("Using this browser only. Log in again to reconnect Firebase.");
+      toast("Firebase sync paused");
     }
 
     function renderFirebaseStatus(message) {
@@ -1095,8 +1208,8 @@
       els.authPassword.autocomplete = creating ? "new-password" : "current-password";
       els.authDisplayWrap.classList.toggle("hidden", !creating);
       els.authHint.textContent = creating
-        ? "Choose a unique username. Friends will add you with this username."
-        : "Use your username and password. Older accounts without a password will be secured on first login.";
+        ? "Choose a unique username and a password of at least 6 characters."
+        : "Use your username and password. Use the same username and password on your other devices. Passwords need at least 6 characters.";
     }
 
     function me() { return ensureUserData(db.users[currentUser]); }
@@ -1532,36 +1645,97 @@
       const displayName = els.authDisplay.value.trim() || username;
       const password = els.authPassword.value;
       if (username.length < 3) return toast("Username needs at least 3 letters or numbers");
-      if (password.length < 4) return toast("Password needs at least 4 characters");
+      if (password.length < 6) return toast("Use a password with at least 6 characters for secure cloud sign-in");
 
       const existing = db.users[username];
       const passwordHash = await hashPassword(username, password);
+      if (authMode === "create" && existing) return toast("That username already exists. Switch to Login.");
 
-      if (authMode === "create") {
-        if (existing) return toast("That username already exists");
-        db.users[username] = createUser(username, displayName, {}, [], passwordHash);
-        db.chat.push({ id: crypto.randomUUID(), kind: "message", from: username, text: `${displayName} joined the planner.`, created: Date.now() });
-      } else {
-        if (!existing) return toast("No account found. Switch to Create account.");
-        if (existing.passwordHash && existing.passwordHash !== passwordHash) return toast("Incorrect password");
-        if (!existing.passwordHash) {
-          existing.passwordHash = passwordHash;
-          toast("Password added to this account");
-        }
+      els.authSubmit.disabled = true;
+      els.authSubmit.textContent = authMode === "create" ? "Creating account..." : "Logging in...";
+
+      // Returning users on this browser can enter immediately after their saved local
+      // password hash is verified. Firebase authentication and cloud loading continue
+      // in the background so a slow network does not hold the planner behind the login screen.
+      const verifiedLocalLogin = authMode === "login" && Boolean(existing && existing.passwordHash && existing.passwordHash === passwordHash);
+      if (verifiedLocalLogin) {
+        currentUser = username;
+        viewedUser = username;
+        els.authPassword.value = "";
+        saveDb();
+        renderApp();
+        toast(`Welcome back, @${username}`);
+        renderFirebaseStatus("Opening your planner. Connecting to Firebase in the background...");
+        els.authSubmit.disabled = false;
+        els.authSubmit.textContent = "Login";
+        authenticateAppUser(username, password, "login", existing, passwordHash)
+          .then(authUser => connectFirestoreForUser(authUser, true))
+          .catch(error => {
+            const messages = {
+              "auth/invalid-credential": "Firebase sign-in failed. Your local planner is still available.",
+              "auth/user-not-found": "Firebase account not found. Your local planner is still available.",
+              "auth/wrong-password": "Firebase password mismatch. Your local planner is still available."
+            };
+            const message = messages[error.code] || `Cloud sync unavailable: ${error.message || "connection error"}`;
+            renderFirebaseStatus(message);
+          });
+        return;
       }
 
-      currentUser = username;
-      viewedUser = username;
-      els.authPassword.value = "";
-      saveDb();
-      renderApp();
-      toast(`Logged in as @${username}`);
+      try {
+        const authUser = await authenticateAppUser(username, password, authMode, existing, passwordHash);
+
+        if (authMode === "create") {
+          db.users[username] = createUser(username, displayName, {}, [], "");
+          db.chat.push({ id: crypto.randomUUID(), kind: "message", from: username, text: `${displayName} joined the planner.`, created: Date.now() });
+        } else if (existing && existing.passwordHash && existing.passwordHash !== passwordHash) {
+          // Successful Firebase sign-in is authoritative when a synced account exists.
+        } else if (existing && !existing.passwordHash) {
+          existing.passwordHash = passwordHash; // local-only compatibility; cloud payload omits this field.
+        }
+
+        currentUser = username;
+        viewedUser = username;
+        await connectFirestoreForUser(authUser, true);
+        if (!db.users[username]) {
+          currentUser = "";
+          viewedUser = "";
+          await firebaseState.authApi.signOut(firebaseState.auth);
+          renderApp();
+          throw new Error("No planner account was found for that username. Switch to Create account if this is your first time.");
+        }
+
+        els.authPassword.value = "";
+        saveDb();
+        renderApp();
+        toast(`Logged in as @${username}`);
+      } catch (error) {
+        const messages = {
+          "auth/weak-password": "Firebase requires a password with at least 6 characters.",
+          "auth/email-already-in-use": "That username already has a Firebase account. Switch to Login.",
+          "auth/invalid-credential": "Incorrect username or password.",
+          "auth/user-not-found": "No account found. Switch to Create account.",
+          "auth/wrong-password": "Incorrect password."
+        };
+        const message = messages[error.code] || error.message || "Could not sign in. Please try again.";
+        toast(message);
+        renderFirebaseStatus(`Firebase sign-in: ${message}`);
+      } finally {
+        els.authSubmit.disabled = false;
+        els.authSubmit.textContent = authMode === "create" ? "Create account" : "Login";
+      }
     });
 
-    els.logoutBtn.addEventListener("click", () => {
+    els.logoutBtn.addEventListener("click", async () => {
       currentUser = "";
+      viewedUser = "";
       saveDb();
       renderApp();
+      if (firebaseState.auth && firebaseState.authApi) {
+        try { await firebaseState.authApi.signOut(firebaseState.auth); } catch (error) {
+          renderFirebaseStatus(`Signed out locally. Firebase sign-out issue: ${error.message}`);
+        }
+      }
     });
 
     function positionChapterPopover(item) {
@@ -1897,26 +2071,28 @@
     els.connectFirebaseBtn.addEventListener("click", async () => {
       try {
         const config = parseFirebaseConfig();
+        await prepareFirebase(config);
+        if (!firebaseState.authUser) return toast("Log in through Papai's NEET first.");
         await connectFirebase(config);
       } catch (error) {
         renderFirebaseStatus(error.message);
-        toast("Check Firebase config");
+        toast("Firebase connection failed");
       }
     });
 
     els.syncFirebaseBtn.addEventListener("click", async () => {
-      if (!firebaseState.enabled) {
-        try {
-          const config = parseFirebaseConfig();
-          await connectFirebase(config);
-        } catch (error) {
-          renderFirebaseStatus(error.message);
-          toast("Check Firebase config");
+      try {
+        if (!firebaseState.authUser) {
+          await prepareFirebase(firebaseState.config || DEFAULT_FIREBASE_CONFIG);
+          if (!firebaseState.authUser) return toast("Log in through Papai's NEET first.");
         }
-        return;
+        if (!firebaseState.enabled) await connectFirestoreForUser(firebaseState.authUser, true);
+        await pushCloud();
+        toast("Your progress synced with Firebase");
+      } catch (error) {
+        renderFirebaseStatus(`Firebase sync failed: ${error.message}`);
+        toast("Sync failed");
       }
-      await pushCloud();
-      toast("Synced with Firebase");
     });
 
     els.disconnectFirebaseBtn.addEventListener("click", disconnectFirebase);
@@ -1976,7 +2152,9 @@
     setAuthMode("login");
     renderApp();
     if (firebaseState.config) {
-      connectFirebase(firebaseState.config, false);
+      prepareFirebase(firebaseState.config).catch(error => {
+        renderFirebaseStatus(`Firebase setup failed: ${error.message}`);
+      });
     }
   </script>
 </body>
